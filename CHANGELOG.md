@@ -6,6 +6,16 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.19 (2026-12-12)
+
+### English
+- New: item source (boss and instance) in the gear tooltip, also for alternatives; catalyst-converted set pieces are recognized
+- Data update (2026-12-12): new stat targets, builds and gear for Mythic+ – all classes; Raid – Death Knight, Demon Hunter, Druid, Shaman, Warlock, Warrior
+
+### Deutsch
+- Neu: Herkunft der Items (Boss und Instanz) im Ausrüstungs-Tooltip, auch bei den Alternativen; per Katalysator umgewandelte Set-Teile werden erkannt
+- Datenupdate (2026-12-12): neue Zielwerte, Builds und Ausrüstung für Mythisch+ – alle Klassen; Schlachtzug – Druide, Dämonenjäger, Hexenmeister, Krieger, Schamane, Todesritter
+
 ## v1.18 (2026-12-12)
 
 ### English
