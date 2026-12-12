@@ -1622,15 +1622,19 @@ def main():
         ids = {int(x) for x in a.only.split(",")}
         specs = [s for s in specs if s["id"] in ids]
     parts = {x.strip().lower() for x in a.parts.split(",") if x.strip()}
+    global SOURCES
     if parts == {"write"}:
         # nichts abfragen, nur Specs.lua + Klassen-Dateien aus dem Zwischenstand neu schreiben
         state = load_state(a.state)
+        _, dungeons = rio_season(a.expansion, a.season)
+        SOURCES = build_sources(blizz, [d["name"] for d in dungeons], state.get("raid"))
         write_outputs(state, a.out, a.state)
         log(f"Fertig (nur geschrieben): {a.out}")
         return
 
     season, dungeons = rio_season(a.expansion, a.season)
     log(f"Raider.IO Season {season}: {', '.join(d['short'] or d['name'] for d in dungeons)}")
+    SOURCES = build_sources(blizz, [d["name"] for d in dungeons], load_state(a.state).get("raid"))
 
 
     # Zwischenstand: Data/specs.json hält alle Ergebnisse. Nach jedem fertigen Spec wird sie
@@ -1914,6 +1918,67 @@ def fill_scrolls(state):
     log(f"Schriftrollen nachgetragen: {done}")
 
 
+# --------------------------------------------------------------------------- Herkunft der Items
+# Woher kommt ein Meta-Item? Aus Blizzards Dungeon-Journal: Item-ID -> [Journal-Instanz, Journal-Boss].
+# Im Spiel werden daraus per EJ_GetInstanceInfo / EJ_GetEncounterInfo die Namen in der Spielsprache.
+SOURCES = None   # wird in main() gesetzt
+
+
+def build_sources(blizz, dungeon_names, raid_name):
+    def g(path):
+        try:
+            return blizz.get(blizz.region, path, "static") or {}
+        except requests.RequestException as e:
+            log(f"  Journal {path}: {e}")
+            return {}
+
+    want = {_norm(n) for n in dungeon_names if n}
+    if raid_name:
+        want.add(_norm(raid_name))
+    inst_ids = set()
+    # aktuelle Saison und neueste Erweiterung: alle Dungeons und Schlachtzüge
+    tiers = g("/data/wow/journal-expansion/index").get("tiers") or []
+    pick = [x for x in tiers if "season" in (x.get("name") or "").lower()]
+    if tiers:
+        pick.append(max(tiers, key=lambda x: x.get("id", 0)))
+    for tier in pick:
+        e = g(f"/data/wow/journal-expansion/{tier['id']}")
+        for x in (e.get("dungeons") or []) + (e.get("raids") or []):
+            if x.get("id"):
+                inst_ids.add(x["id"])
+    # dazu die M+-Dungeons der Season per Name (auch ältere)
+    for x in g("/data/wow/journal-instance/index").get("instances") or []:
+        if _norm(x.get("name")) in want:
+            inst_ids.add(x["id"])
+    out = {}
+    for iid in sorted(inst_ids):
+        inst = g(f"/data/wow/journal-instance/{iid}")
+        for enc in inst.get("encounters") or []:
+            d = g(f"/data/wow/journal-encounter/{enc['id']}")
+            for it in d.get("items") or []:
+                item_id = (it.get("item") or {}).get("id")
+                if item_id and item_id not in out:
+                    out[item_id] = [iid, enc["id"]]
+    log(f"Item-Herkunft: {len(out)} Items aus {len(inst_ids)} Instanzen")
+    return out
+
+
+def meta_sources(state):
+    """Nur die Items, die in den Meta-Listen vorkommen."""
+    if not SOURCES:
+        return {}
+    ids = set()
+    for spec in state.get("specs", {}).values():
+        blocks = [(spec.get("mplus") or {}).get("all")]
+        for k in ("pool", "mythic", "heroic"):
+            blocks.append(((spec.get("raid") or {}).get(k) or {}).get("all"))
+        for b in blocks:
+            for lst in ((b or {}).get("gear") or {}).values():
+                for it in lst:
+                    ids.add(int(it.get("id", 0)))
+    return {i: SOURCES[i] for i in sorted(ids) if i in SOURCES}
+
+
 def write_outputs(state, lua_path, json_path):
     """Data/specs.json (Zwischenstand), Data/Specs.lua (nur Kopf) und je Klasse eine Datei
     Classes/<KLASSE>.lua im Haupt-Addon. Jede Klassen-Datei bricht bei fremden Klassen in der ersten
@@ -1923,7 +1988,7 @@ def write_outputs(state, lua_path, json_path):
     _write(json_path, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
     root = Path(lua_path).resolve().parent.parent
     head = {"generated": state["generated"], "top": TOP_N, "season": state.get("season", ""),
-            "raid": state.get("raid", ""), "specs": {}}
+            "raid": state.get("raid", ""), "specs": {}, "src": meta_sources(state)}
     _write(lua_path, HEADER + "-- Die Spec-Daten liegen je Klasse in Classes/<KLASSE>.lua\n"
            + "MetaCompassData = " + lua(head) + "\n")
     by_class = collections.defaultdict(dict)

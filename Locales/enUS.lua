@@ -114,6 +114,9 @@ local L = {
     OPT_SCALE_RESET = "Reset to 100 %",
     OPT_PREVIEW = "Preview",
     OPT_PREVIEW_HINT = "Point at a slider to see a preview of the window.",
+    SRC_LABEL = "Source:",
+    SRC_CRAFTED = "Crafted (crafting order)",
+    SRC_SET = "Set piece – raid, Great Vault or catalyst",
 }
 
 ns.L = L

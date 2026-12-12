@@ -112,8 +112,11 @@ local function Build(data)
 
     local equipped = {}
     for slot = 1, 17 do
-        local p = Parts(GetInventoryItemLink("player", slot))
+        local link = GetInventoryItemLink("player", slot)
+        local p = Parts(link)
         if p then equipped[p[1]] = true end
+        local orig = ns.RedirectedID and ns.RedirectedID(link) -- Katalysator: Ursprungs-Item gilt als getragen
+        if orig then equipped[orig] = true end
     end
 
     -- 1. Verzauberungen (nur mit kaufbarer Schriftrolle)

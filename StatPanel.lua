@@ -120,6 +120,35 @@ local function LinkInfo(link)
     return tonumber(id), tonumber(ench) or 0
 end
 
+-- Katalysator: Ein umgewandeltes Set-Teil behält die Werte des Ursprungs-Items. Dessen Item-ID steht
+-- im Item-Link als Modifikator 64 ("umgeleitete Grundwerte"). Für den Meta-Abgleich zählt das
+-- umgewandelte Teil deshalb auch als das Ursprungs-Item.
+function ns.RedirectedID(link)
+    local s = link and link:match("item:([%-%d:]+)")
+    if not s then return nil end
+    local t = { strsplit(":", s) }
+    local p = 14 + (tonumber(t[13]) or 0)
+    for i = 0, (tonumber(t[p]) or 0) - 1 do
+        if tonumber(t[p + 1 + i * 2]) == 64 then return tonumber(t[p + 2 + i * 2]) end
+    end
+    return nil
+end
+
+-- Herkunft eines Items: Boss und Instanz aus dem Dungeon-Journal (Namen in der Spielsprache),
+-- sonst Handwerk oder Set-Teil. nil = unbekannt (z. B. Tiefen, Händler, Weltquest).
+local function SourceText(id, link, crafted)
+    local src = MetaCompassData and MetaCompassData.src and MetaCompassData.src[id]
+    if src then
+        local boss = EJ_GetEncounterInfo and select(1, EJ_GetEncounterInfo(src[2]))
+        local inst = EJ_GetInstanceInfo and select(1, EJ_GetInstanceInfo(src[1]))
+        if boss and inst then return boss .. " – " .. inst end
+        if boss or inst then return boss or inst end
+    end
+    if crafted then return L.SRC_CRAFTED end
+    if link and ns.SetIDOf and ns.SetIDOf(link) then return L.SRC_SET end
+    return nil
+end
+
 local function ModeData()
     local d = ns:GetTargetData(ns:GetMode())
     return d and d.all
@@ -517,8 +546,11 @@ local function UpdateGear(data)
     local gear, enchants, embs = data.gear or {}, data.ench or {}, data.emb or {}
     local equipped = {}
     for slot = 1, 17 do
-        local id = LinkInfo(GetInventoryItemLink("player", slot))
+        local link = GetInventoryItemLink("player", slot)
+        local id = LinkInfo(link)
         if id then equipped[id] = true end
+        local orig = ns.RedirectedID(link) -- umgewandeltes Set-Teil zählt auch als Ursprungs-Item
+        if orig then equipped[orig] = true end
     end
 
     local plan = Plan(gear, ns:GetMode())
@@ -599,6 +631,8 @@ local function UpdateGear(data)
                                 and (GREY .. (C_Item.GetItemInfo(o.id) or "…") .. " (" .. L.EMB_SHORT .. ")|r")
                                 or ItemText(o.id)
                             GameTooltip:AddDoubleLine("  " .. txt, Pct(o.s))
+                            local osrc = SourceText(o.id, olink, o.c or ItemProps(olink or ("item:" .. o.id)).crafted)
+                            if osrc then GameTooltip:AddLine("      " .. osrc, 0.6, 0.6, 0.6) end
                         end
                     end
                     -- Verzierungen der Top-Spieler an diesem Platz (Name aus dem Spiel = Deutsch)
@@ -615,6 +649,12 @@ local function UpdateGear(data)
                         GameTooltip:AddLine(" ")
                         GameTooltip:AddDoubleLine(L.META_ENCHANT .. " " .. name, Pct(ench.s), 1, 1, 1)
                         GameTooltip:AddLine(enchBad and (ORANGE .. L.ENCHANT_DIFFERS .. "|r") or (GREEN .. L.ENCHANT_OK .. "|r"))
+                    end
+                    -- Herkunft des Items unten im Tooltip
+                    local src = SourceText(it.id, link, it.c or r.props.crafted)
+                    if src then
+                        GameTooltip:AddLine(" ")
+                        GameTooltip:AddDoubleLine(L.SRC_LABEL, src, 1, 1, 1, 1, 0.82, 0.2)
                     end
                     GameTooltip:Show()
                     -- Vergleich mit dem getragenen Item nur, solange Shift gedrückt ist
