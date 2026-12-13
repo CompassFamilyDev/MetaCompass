@@ -13,6 +13,8 @@ local W = 280
 local GREEN, ORANGE, GREY = "|cff42fd02", "|cffffb340", "|cffa0a0a0"
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t"
 local WARN = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t"
+-- Item vorhanden, aber auf niedrigerer Schwierigkeit/niedrigerem Pfad als bei den Top-Spielern: oranger Haken
+local CHECK_LOW = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14:0:0:64:64:0:64:0:64:255:150:40|t"
 local CRAFT = "|TInterface\\Icons\\Trade_BlackSmithing:12:12|t"
 
 -- Slot-Gruppen wie im Daten-Skript (Blizzard-API-Namen) -> Ausrüstungsplätze im Spiel
@@ -58,9 +60,16 @@ end
 -- Item-Eigenschaften aus dem Tooltip des Spiels (sprachunabhängig über Blizzards Texte/Zeilentypen):
 --   emb     = Kategorie-Name, wenn "Einzigartig angelegt: <Name> (2)" -> verziert, max. 2 gleichzeitig
 --   crafted = Zeile mit Handwerksqualität ("Gezeitengefertigt" o. ä.) oder verziert
+--   diff    = Schwierigkeit direkt unter dem Namen ("Mythisch", "Heroisch" …), nil wenn keine
+--   track   = Aufwertungspfad aus "Stufe aufwerten: <Pfad> x/y" ("Mythos", "Held" …), nil wenn keiner
+-- Beides kommt aus den Texten des Spiels, passt sich also jeder Saison und Sprache von selbst an.
 local EMB_MAX = 2
 local infoCache = {}
-local LIMIT_PATTERN
+local LIMIT_PATTERN, ILVL_PATTERN, TRACK_PATTERN
+-- Blizzard-Formatstring ("Item Level %d") -> Lua-Muster
+local function FormatPattern(fmt)
+    return fmt and (fmt:gsub("([%(%)%.%-%+%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.-)"):gsub("%%d", "(%%d+)"))
+end
 local function ItemProps(link)
     if not link then return {} end
     local c = infoCache[link]
@@ -72,9 +81,22 @@ local function ItemProps(link)
         LIMIT_PATTERN = "^" .. ITEM_LIMIT_CATEGORY_MULTIPLE:gsub("([%(%)%.%-%+%*%?%[%]%^%$])", "%%%1")
             :gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)") .. "$"
     end
+    ILVL_PATTERN = ILVL_PATTERN or (ITEM_LEVEL and ("^" .. FormatPattern(ITEM_LEVEL)))
+    TRACK_PATTERN = TRACK_PATTERN or (ITEM_UPGRADE_TOOLTIP_FORMAT_STRING
+        and ("^" .. FormatPattern(ITEM_UPGRADE_TOOLTIP_FORMAT_STRING)))
     local qualityType = Enum.TooltipDataLineType and Enum.TooltipDataLineType.ProfessionCraftingQuality
     c = {}
+    -- Schwierigkeit: Zeile 2, wenn direkt danach die Itemstufe kommt
+    local l2, l3 = data.lines[2], data.lines[3]
+    if ILVL_PATTERN and l2 and l3 and type(l2.leftText) == "string" and type(l3.leftText) == "string"
+        and l2.leftText ~= "" and not l2.leftText:match(ILVL_PATTERN) and l3.leftText:match(ILVL_PATTERN) then
+        c.diff = l2.leftText
+    end
     for _, line in ipairs(data.lines) do
+        if TRACK_PATTERN and not c.track and type(line.leftText) == "string" then
+            local track = line.leftText:match(TRACK_PATTERN)
+            if track and track ~= "" then c.track = track end
+        end
         if qualityType and line.type == qualityType then c.crafted = true end
         local t = line.leftText
         if LIMIT_PATTERN and type(t) == "string" then
@@ -544,13 +566,19 @@ ns.MetaPlan = Plan -- für Tests
 
 local function UpdateGear(data)
     local gear, enchants, embs = data.gear or {}, data.ench or {}, data.emb or {}
+    -- equipped[id] = { lvl, props } des besten getragenen Exemplars (Ringe/Schmuck können doppelt vorkommen)
     local equipped = {}
+    local function wear(id, link, lvl)
+        if id and (not equipped[id] or lvl > equipped[id].lvl) then
+            equipped[id] = { lvl = lvl, props = ItemProps(link) }
+        end
+    end
     for slot = 1, 17 do
         local link = GetInventoryItemLink("player", slot)
         local id = LinkInfo(link)
-        if id then equipped[id] = true end
-        local orig = ns.RedirectedID(link) -- umgewandeltes Set-Teil zählt auch als Ursprungs-Item
-        if orig then equipped[orig] = true end
+        local lvl = link and C_Item.GetDetailedItemLevelInfo(link) or 0
+        wear(id, link, lvl)
+        wear(ns.RedirectedID(link), link, lvl) -- umgewandeltes Set-Teil zählt auch als Ursprungs-Item
     end
 
     local plan = Plan(gear, ns:GetMode())
@@ -609,7 +637,17 @@ local function UpdateGear(data)
                 f.name:SetText((lvl and (GREY .. lvl .. "|r ") or "") .. (r.props.crafted and (CRAFT .. " ") or "")
                     .. ItemText(it.id))
                 f.share:SetText(GREY .. Pct(it.s) .. "|r")
-                local mark = equipped[it.id] and CHECK or ""
+                -- Grüner Haken: gleiche Schwierigkeit bzw. gleicher Aufwertungspfad wie bei den Top-Spielern
+                -- (z. B. Mythisch aus dem Bonuswurf, auch nicht aufgewertet) oder mindestens deren Itemstufe
+                local worn = equipped[it.id]
+                local low = false
+                if worn and lvl and worn.lvl < lvl then
+                    local wp, mp = worn.props, r.props
+                    local sameDiff = wp.diff and wp.diff == mp.diff
+                    local sameTrack = wp.track and wp.track == mp.track
+                    low = not (sameDiff or sameTrack)
+                end
+                local mark = worn and (low and CHECK_LOW or CHECK) or ""
                 if n == 1 and enchBad then mark = WARN .. mark end
                 f.mark:SetText(mark)
                 f.tip = function(self)
@@ -617,6 +655,10 @@ local function UpdateGear(data)
                     if link then GameTooltip:SetHyperlink(link) else GameTooltip:SetItemByID(it.id) end
                     GameTooltip:AddLine(" ")
                     GameTooltip:AddLine(L.WORN_BY:format(Pct(it.s), ns.TopN()), 0.26, 0.99, 0.01)
+                    if low then
+                        GameTooltip:AddLine(ORANGE .. L.ITEM_LEVEL_LOW:format(worn.props.diff or worn.props.track or worn.lvl,
+                            r.props.diff or r.props.track or lvl) .. "|r", 1, 1, 1, true)
+                    end
                     if r.craftStats then
                         GameTooltip:AddLine(L.CRAFT_WITH:format(L[STATNAME[r.craftStats[1]]], L[STATNAME[r.craftStats[2]]]),
                             1, 0.82, 0.2, true)

@@ -9,10 +9,12 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 ### English
 - New: weapon damage (DPS) counts towards the item rating for weapon-based specs
 - New: stat priority in the item tooltip - the stat furthest from its target comes first
+- Fix: gear list only shows a green check if you wear the item on the same difficulty or upgrade track as top players (e.g. Mythic, also from bonus rolls) - otherwise an orange check with a hint in the tooltip
 
 ### Deutsch
 - Neu: Waffenschaden (DPS) fließt bei Waffen-Specs in die Item-Bewertung ein
 - Neu: Werte-Priorität im Item-Tooltip - der Wert, dem am meisten zum Ziel fehlt, steht oben
+- Fix: Ausrüstungsliste hakt ein Item nur noch grün ab, wenn du es auf derselben Schwierigkeit bzw. demselben Aufwertungspfad trägst wie die Top-Spieler (z. B. Mythisch, auch aus dem Bonuswurf) - sonst oranger Haken mit Hinweis im Tooltip
 
 ## v1.20 (2026-12-13)
 

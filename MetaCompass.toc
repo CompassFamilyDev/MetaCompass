@@ -12,6 +12,7 @@
 ## Notes-zhCN: 每个专精前100名的主流目标属性与天赋，以及基于目标的装备提升箭头。
 ## Notes-zhTW: 每個專精前100名的主流目標屬性與天賦，以及基於目標的裝備提升箭頭。
 ## Author: streamontobi
+## Category: CompassFamily
 ## Version: @project-version@
 ## SavedVariables: MetaCompassDB
 ## SavedVariablesPerCharacter: MetaCompassCharDB

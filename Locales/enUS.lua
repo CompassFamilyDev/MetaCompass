@@ -49,6 +49,7 @@ local L = {
     META_ENCHANT = "Meta enchant:",
     ENCHANT_ID = "Enchant #%d",
     ENCHANT_OK = "Your enchant matches.",
+    ITEM_LEVEL_LOW = "You wear this item as %s – top players wear it as %s.",
     ENCHANT_DIFFERS = "Your enchant differs or is missing.",
     TOGGLE_TIP = "Show/hide stat targets and meta gear.",
     CURRENT = "Current",
