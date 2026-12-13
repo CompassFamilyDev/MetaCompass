@@ -6,6 +6,14 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.20 (2026-12-13)
+
+### English
+- Data update (2026-12-13): new stat targets, builds and gear for Raid – Druid, Evoker, Hunter, Mage
+
+### Deutsch
+- Datenupdate (2026-12-13): neue Zielwerte, Builds und Ausrüstung für Schlachtzug – Druide, Jäger, Magier, Rufer
+
 ## v1.19 (2026-12-12)
 
 ### English
