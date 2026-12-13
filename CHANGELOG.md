@@ -6,11 +6,15 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.22 (2026-12-13)
+
 ### English
 - Fix: gear list only shows a green check if you wear the item on the same difficulty or upgrade track as top players (e.g. Mythic, also from bonus rolls) - otherwise an orange check with a hint in the tooltip
+- Fix: gear list only checks items green on the same difficulty/upgrade track as top players
 
 ### Deutsch
 - Fix: Ausrüstungsliste hakt ein Item nur noch grün ab, wenn du es auf derselben Schwierigkeit bzw. demselben Aufwertungspfad trägst wie die Top-Spieler (z. B. Mythisch, auch aus dem Bonuswurf) - sonst oranger Haken mit Hinweis im Tooltip
+- Fix: Ausrüstungsliste hakt Items nur noch grün ab bei gleicher Schwierigkeit/gleichem Aufwertungspfad wie die Top-Spieler
 
 ## v1.21 (2026-12-13)
 
