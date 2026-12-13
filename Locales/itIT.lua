@@ -117,3 +117,7 @@ L.OPT_PREVIEW_HINT = "Passa sopra un cursore per vedere l'anteprima della finest
 L.SRC_LABEL = "Origine:"
 L.SRC_CRAFTED = "Creato (ordine di creazione)"
 L.SRC_SET = "Pezzo del set – incursione, Grande Forziere o catalizzatore"
+L.PRIO_TITLE = "Priorità statistiche (%s):"
+L.PRIO_MISSING = "manca %d %%"
+L.PRIO_DONE = "raggiunto"
+L.WEAPON_DPS = "Danno dell'arma: %+.1f DPS (incluso)"

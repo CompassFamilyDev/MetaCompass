@@ -112,3 +112,7 @@ L.OPT_PREVIEW_HINT = "Zeig auf einen Regler, um eine Vorschau des Fensters zu se
 L.SRC_LABEL = "Herkunft:"
 L.SRC_CRAFTED = "Handwerk (Handwerksauftrag)"
 L.SRC_SET = "Set-Teil – Schlachtzug, Schatzkammer oder Katalysator"
+L.PRIO_TITLE = "Werte-Priorität (%s):"
+L.PRIO_MISSING = "%d %% fehlen"
+L.PRIO_DONE = "erreicht"
+L.WEAPON_DPS = "Waffenschaden: %+.1f DPS (eingerechnet)"

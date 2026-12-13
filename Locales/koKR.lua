@@ -117,3 +117,7 @@ L.OPT_PREVIEW_HINT = "슬라이더에 마우스를 올리면 창 미리보기가
 L.SRC_LABEL = "획득처:"
 L.SRC_CRAFTED = "제작 (제작 주문)"
 L.SRC_SET = "세트 아이템 – 공격대, 금고 또는 촉매"
+L.PRIO_TITLE = "능력치 우선순위 (%s):"
+L.PRIO_MISSING = "%d %% 부족"
+L.PRIO_DONE = "달성"
+L.WEAPON_DPS = "무기 공격력: %+.1f DPS (반영됨)"

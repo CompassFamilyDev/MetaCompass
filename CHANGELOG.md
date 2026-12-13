@@ -6,6 +6,14 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+### English
+- New: weapon damage (DPS) counts towards the item rating for weapon-based specs
+- New: stat priority in the item tooltip - the stat furthest from its target comes first
+
+### Deutsch
+- Neu: Waffenschaden (DPS) fließt bei Waffen-Specs in die Item-Bewertung ein
+- Neu: Werte-Priorität im Item-Tooltip - der Wert, dem am meisten zum Ziel fehlt, steht oben
+
 ## v1.20 (2026-12-13)
 
 ### English

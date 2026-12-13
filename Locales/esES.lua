@@ -118,3 +118,7 @@ L.OPT_PREVIEW_HINT = "Pasa el ratón por un control para ver una vista previa de
 L.SRC_LABEL = "Origen:"
 L.SRC_CRAFTED = "Fabricado (pedido de fabricación)"
 L.SRC_SET = "Pieza de conjunto: banda, gran cámara o catalizador"
+L.PRIO_TITLE = "Prioridad de atributos (%s):"
+L.PRIO_MISSING = "falta %d %%"
+L.PRIO_DONE = "alcanzado"
+L.WEAPON_DPS = "Daño de arma: %+.1f DPS (incluido)"

@@ -5,6 +5,7 @@ local _, ns = ...
 --   Vielseitigkeit) du insgesamt erreichst. Jeder Wert zählt höchstens bis zu seinem Ziel -
 --   was darüber liegt, bringt dich nicht näher.
 --   Item-Prozent = um wie viele Prozentpunkte sich die Zielerreichung durch den Tausch ändert.
+--   Bei Waffen-Specs kommt der Unterschied im Waffenschaden (DPS) als Schätzwert dazu.
 
 local GetItemStats = (C_Item and C_Item.GetItemStats) or GetItemStats
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -16,6 +17,14 @@ ns.SEC = SEC
 local THRESHOLD = 0.05       -- unter +/-0,05 Prozentpunkten = Sidegrade
 local EFFECT_MARGIN = 0.5    -- Anlegen-/Benutzen-Effekt gleicht bis 0,5 Prozentpunkte Werteverlust aus
 local KEYS = { "primary", "crit", "haste", "mastery", "vers" }
+
+-- Specs, bei denen der Waffenschaden zählt (Zauberer und Heiler nicht)
+local WEAPON_SPECS = {}
+for _, id in ipairs({ 71, 72, 73,  250, 251, 252,  259, 260, 261,  253, 254, 255,
+    66, 70,  263,  103, 104,  268, 269,  577, 581 }) do WEAPON_SPECS[id] = true end
+-- Schätzwert: 10 % mehr Waffenschaden = +2 Prozentpunkte. Die Nebenhand zählt halb.
+local DPS_WEIGHT, OFFHAND = 0.2, 0.5
+local TWO_HANDED = { INVTYPE_2HWEAPON = true, INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true }
 
 local STAT_KEYS = {
     ITEM_MOD_CRIT_RATING_SHORT = "crit",
@@ -117,6 +126,7 @@ local function ReadItemStats(link)
     local match = PRIMARY_MATCH[curPrimary or ns.primaryStat or 0] or {}
     for k, v in pairs(raw) do
         local key = STAT_KEYS[k]
+        if k == "ITEM_MOD_DAMAGE_PER_SECOND_SHORT" then s.dps = v end
         if key == "crit" or key == "haste" or key == "mastery" or key == "vers" then
             s[key] = s[key] + v
         elseif key then
@@ -393,6 +403,23 @@ local function LowerLevel(link, old)
     return new and cur and new < cur or false
 end
 
+-- Waffenschaden: Änderung als Anteil am aktuellen Gesamtwert. nil = zählt nicht.
+-- Nur bei gleicher Bauart (Zweihand gegen Zweihand, Einhand gegen Einhand), sonst nicht vergleichbar.
+local function WeaponGain(new, old, offhand)
+    if not WEAPON_SPECS[curSpec] or not new.stats.dps then return nil end
+    local newLoc = select(4, GetItemInfoInstant(new.link))
+    if not old.empty then
+        if not old.stats.dps or old.link2 or old.scaled then return nil end
+        local oldLoc = select(4, GetItemInfoInstant(old.link))
+        if (TWO_HANDED[newLoc] or false) ~= (TWO_HANDED[oldLoc] or false) then return nil end
+    end
+    local mh, oh = Equipped(16), Equipped(17)
+    local total = (mh and mh.stats.dps or 0) + OFFHAND * (oh and oh.stats.dps or 0)
+    if total <= 0 then return nil end
+    local diff = new.stats.dps - (old.stats.dps or 0)
+    return DPS_WEIGHT * (offhand and OFFHAND or 1) * diff / total, diff
+end
+
 --[[ Ergebnis:
   state  = "up" | "down" | "same" | "equipped" | "unusable" | "trinket" (nicht bewertet)
   effect = Werte etwa gleich (bis -EFFECT_MARGIN), aber das Item hat einen Effekt -> zählt als Upgrade
@@ -432,17 +459,24 @@ function ns.GetUpgrade(link, mode, specID)
 
     -- bester möglicher Tausch
     local before = Value(current, C.T)
-    local best, bestOld
-    for _, old in ipairs(Candidates(equipLoc)) do
+    local best, bestOld, bestDps
+    for i, old in ipairs(Candidates(equipLoc)) do
         if old == false then return nil end -- Vergleichsitem noch nicht geladen
         local after = {}
         for _, k in ipairs(KEYS) do after[k] = (current[k] or 0) - old.stats[k] + new.stats[k] end
         local gain = Value(after, C.T) - before
-        if not best or gain > best then best, bestOld = gain, old end
+        local dps
+        if classID == 2 then
+            local offhand = equipLoc == "INVTYPE_WEAPONOFFHAND" or (equipLoc == "INVTYPE_WEAPON" and i == 2)
+            local bonus, diff = WeaponGain(new, old, offhand)
+            if bonus then gain, dps = gain + bonus, diff end
+        end
+        if not best or gain > best then best, bestOld, bestDps = gain, old, dps end
     end
     if not best then return nil end
 
     res.pct = best * 100
+    res.dps = bestDps
     res.state = res.pct > THRESHOLD and "up" or (res.pct < -THRESHOLD and "down" or "same")
     -- Gleichstand bei den Zielwerten: ein Effekt (Proc, Benutzen) entscheidet, ein echter Verlust bleibt rot
     if res.state ~= "up" and res.pct >= -EFFECT_MARGIN and not LowerLevel(link, bestOld) and HasEffect(link) then

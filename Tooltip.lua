@@ -92,6 +92,40 @@ local function MetaLine(tooltip, link)
     if text then tooltip:AddLine(text) end
 end
 
+-- Werte-Priorität: je größer der fehlende Anteil zum Zielwert, desto weiter oben.
+-- Passt sich mit jedem Ausrüstungswechsel an (aktiver Spec, aktueller Modus).
+local function PriorityLines(tooltip)
+    local mode = ns:GetMode()
+    local targets, current = ns.SetContext(mode)
+    if not targets then return end
+    local list = {}
+    for i, k in ipairs(ns.SEC) do
+        local t = targets[k]
+        if t then
+            local missing = math.floor(math.max(t - (current[k] or 0), 0) / t * 100 + 0.5)
+            list[#list + 1] = { key = k, missing = missing, order = i }
+        end
+    end
+    if #list == 0 then return end
+    table.sort(list, function(a, b)
+        if a.missing ~= b.missing then return a.missing > b.missing end
+        return a.order < b.order
+    end)
+
+    tooltip:AddLine("  " .. GREY .. L.PRIO_TITLE:format(mode == "raid" and L.RAID or L.MPLUS) .. "|r")
+    local rank = 0
+    for _, e in ipairs(list) do
+        local name = L[NAMES[e.key]]
+        if e.missing > 0 then
+            rank = rank + 1
+            tooltip:AddDoubleLine("    " .. WHITE .. rank .. ". " .. name .. "|r",
+                GREY .. L.PRIO_MISSING:format(e.missing) .. "|r")
+        else
+            tooltip:AddDoubleLine("    " .. GREY .. name .. "|r", GREEN .. L.PRIO_DONE .. "|r")
+        end
+    end
+end
+
 local function OnItemTooltip(tooltip)
     if not ns.db or not ns.db.tooltip or not ns.specID then return end
     if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end -- keine Vergleichs-Tooltips
@@ -119,6 +153,7 @@ local function OnItemTooltip(tooltip)
             tooltip:AddLine(" ")
             tooltip:AddLine(header)
             tooltip:AddLine(text)
+            PriorityLines(tooltip)
         end
         return
     end
@@ -142,7 +177,11 @@ local function OnItemTooltip(tooltip)
         if not ns:GetSpecData() then tooltip:AddLine(header .. " " .. GREY .. L.NO_DATA .. "|r") end
         return
     end
+    if first and first.dps and math.abs(first.dps) >= 0.05 then
+        tooltip:AddLine("  " .. (first.dps > 0 and GREEN or RED) .. L.WEAPON_DPS:format(first.dps) .. "|r")
+    end
     MetaLine(tooltip, link)
+    PriorityLines(tooltip)
     if first and first.state ~= "equipped" and first.state ~= "unusable" then Details(tooltip, first) end
 end
 

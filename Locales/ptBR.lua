@@ -117,3 +117,7 @@ L.OPT_PREVIEW_HINT = "Passe o mouse sobre um controle para ver uma prévia da ja
 L.SRC_LABEL = "Origem:"
 L.SRC_CRAFTED = "Criado (pedido de criação)"
 L.SRC_SET = "Peça de conjunto – raide, Grande Cofre ou catalisador"
+L.PRIO_TITLE = "Prioridade de atributos (%s):"
+L.PRIO_MISSING = "falta %d %%"
+L.PRIO_DONE = "atingido"
+L.WEAPON_DPS = "Dano da arma: %+.1f DPS (incluído)"
