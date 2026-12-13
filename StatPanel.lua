@@ -13,8 +13,74 @@ local W = 280
 local GREEN, ORANGE, GREY = "|cff42fd02", "|cffffb340", "|cffa0a0a0"
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t"
 local WARN = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t"
--- Item vorhanden, aber auf niedrigerer Schwierigkeit/niedrigerem Pfad als bei den Top-Spielern: oranger Haken
-local CHECK_LOW = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14:0:0:64:64:0:64:0:64:255:150:40|t"
+-- Item vorhanden, aber auf niedrigerer Schwierigkeit/niedrigerem Pfad als bei den Top-Spielern: gelber Haken
+-- (eigenes Symbol: Einfärben des grünen Hakens bleibt grün, weil die Farbe nur multipliziert wird)
+local CHECK_LOW
+local function CheckLow()
+    if not CHECK_LOW then
+        CHECK_LOW = (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("common-icon-checkmark-yellow"))
+            and "|A:common-icon-checkmark-yellow:14:14|a"
+            or "|TInterface\\RaidFrame\\ReadyCheck-Waiting:14:14|t"
+    end
+    return CHECK_LOW
+end
+
+-- Schwierigkeit <-> Aufwertungspfad ("Mythisch" <-> "Mythos", "Heroisch" <-> "Held").
+-- Umgewandelte Set-Teile und Sonderaufwertungen zeigen nur den Pfad, Schlachtzugsbeute oft nur die
+-- Schwierigkeit. Für Englisch/Deutsch steht die Zuordnung fest. Andere Sprachen lernen sie aus eigenen
+-- Items, die beides zeigen. Achtung: Dungeon-Beute zeigt "Mythisch" + "Held" (M0) - deshalb gilt je
+-- Schwierigkeit der Pfad mit der höchsten gesehenen Itemstufe (Schlachtzug Mythisch = Mythos).
+local TRACK_FIXED = {
+    enUS = { Mythic = "Myth", Heroic = "Hero" },
+    enGB = { Mythic = "Myth", Heroic = "Hero" },
+    deDE = { Mythisch = "Mythos", Heroisch = "Held" },
+}
+local function TrackMap()
+    local fixed = TRACK_FIXED[GetLocale()]
+    if fixed then return fixed end
+    ns.db.tierMap = ns.db.tierMap or {}
+    local loc = GetLocale()
+    ns.db.tierMap[loc] = ns.db.tierMap[loc] or {}
+    local learned, m = ns.db.tierMap[loc], {}
+    for diff, e in pairs(learned) do m[diff] = e.track end
+    return m
+end
+local function Learn(props, lvl)
+    if TRACK_FIXED[GetLocale()] or not (props and props.diff and props.track and lvl) then return end
+    ns.db.tierMap = ns.db.tierMap or {}
+    local loc = GetLocale()
+    ns.db.tierMap[loc] = ns.db.tierMap[loc] or {}
+    local e = ns.db.tierMap[loc][props.diff]
+    if not e or lvl > e.lvl then ns.db.tierMap[loc][props.diff] = { track = props.track, lvl = lvl } end
+end
+-- Gleiche Stufe (Schwierigkeit bzw. Pfad)? nil = nicht feststellbar
+-- Namen vergleichen, auch wenn vorn noch ein Rest eines Farbcodes klebt ("|cFF00FF00Mythisch")
+local function Same(x, y)
+    if not (x and y) then return false end
+    if x == y then return true end
+    if #x > #y then x, y = y, x end
+    return #x >= 3 and y:sub(-#x) == x and not y:sub(-#x - 1, -#x - 1):match("%a")
+end
+local function MapTrack(m, diff)
+    for d, t in pairs(m) do if Same(d, diff) then return t end end
+end
+local function SameTier(a, b)
+    -- Aktueller Stand eines Items: Sonderaufwertung > Aufwertungspfad > Schwierigkeit
+    local function tier(p)
+        local t = p.ascend or p.track
+        if t then return nil, t end
+        return p.diff, nil
+    end
+    local ad, at = tier(a)
+    local bd, bt = tier(b)
+    local m = TrackMap()
+    if ad and bd then return Same(ad, bd) end
+    if at and bt then return Same(at, bt) end
+    local am, bm = ad and MapTrack(m, ad), bd and MapTrack(m, bd)
+    if am and bt then return Same(am, bt) end
+    if at and bm then return Same(at, bm) end
+    return nil
+end
 local CRAFT = "|TInterface\\Icons\\Trade_BlackSmithing:12:12|t"
 
 -- Slot-Gruppen wie im Daten-Skript (Blizzard-API-Namen) -> Ausrüstungsplätze im Spiel
@@ -62,10 +128,18 @@ end
 --   crafted = Zeile mit Handwerksqualität ("Gezeitengefertigt" o. ä.) oder verziert
 --   diff    = Schwierigkeit direkt unter dem Namen ("Mythisch", "Heroisch" …), nil wenn keine
 --   track   = Aufwertungspfad aus "Stufe aufwerten: <Pfad> x/y" ("Mythos", "Held" …), nil wenn keiner
--- Beides kommt aus den Texten des Spiels, passt sich also jeder Saison und Sprache von selbst an.
+--   ascend  = Pfad einer Sonderaufwertung unter der Schwierigkeit ("Aufsteigend giftgeschmiedet: Mythos")
+-- Alles kommt aus den Texten des Spiels, passt sich also jeder Saison und Sprache von selbst an.
 local EMB_MAX = 2
 local infoCache = {}
 local LIMIT_PATTERN, ILVL_PATTERN, TRACK_PATTERN
+-- Steuerzeichen aus Tooltip-Texten entfernen (Farben |cffRRGGBB, |cnNAME:, |r, Symbole |T…|t, |A…|a)
+local function Clean(t)
+    if type(t) ~= "string" then return nil end
+    t = t:gsub("|c[nN][^:]*:", ""):gsub("|[cC]%x%x%x%x%x%x%x%x", ""):gsub("|[rR]", "")
+        :gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("|n", "\n")
+    return t
+end
 -- Blizzard-Formatstring ("Item Level %d") -> Lua-Muster
 local function FormatPattern(fmt)
     return fmt and (fmt:gsub("([%(%)%.%-%+%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.-)"):gsub("%%d", "(%%d+)"))
@@ -86,15 +160,37 @@ local function ItemProps(link)
         and ("^" .. FormatPattern(ITEM_UPGRADE_TOOLTIP_FORMAT_STRING)))
     local qualityType = Enum.TooltipDataLineType and Enum.TooltipDataLineType.ProfessionCraftingQuality
     c = {}
-    -- Schwierigkeit: Zeile 2, wenn direkt danach die Itemstufe kommt
-    local l2, l3 = data.lines[2], data.lines[3]
-    if ILVL_PATTERN and l2 and l3 and type(l2.leftText) == "string" and type(l3.leftText) == "string"
-        and l2.leftText ~= "" and not l2.leftText:match(ILVL_PATTERN) and l3.leftText:match(ILVL_PATTERN) then
-        c.diff = l2.leftText
+    -- Zeilen zwischen Name und Itemstufe: zuerst die Schwierigkeit ("Heroisch"), danach evtl. eine
+    -- Sonderaufwertung ("Aufsteigend giftgeschmiedet: Mythos") - die zählt dann statt der Schwierigkeit
+    local ilvlLine
+    for j = 2, math.min(#data.lines, 6) do
+        local t = Clean(data.lines[j].leftText)
+        if ILVL_PATTERN and t and t:match(ILVL_PATTERN) then ilvlLine = j break end
+    end
+    if ilvlLine and ilvlLine > 2 then
+        -- Teile sammeln: eine Tooltip-Zeile kann mehrere Zeilen enthalten ("Heroisch\nAufsteigend …: Mythos"),
+        -- Farbcodes entfernen
+        local parts = {}
+        for j = 2, ilvlLine - 1 do
+            local t = Clean(data.lines[j].leftText)
+            if t then
+                for raw in t:gmatch("[^\r\n]+") do
+                    local part = raw:match("^%s*(.-)%s*$")
+                    if part ~= "" then parts[#parts + 1] = part end
+                end
+            end
+        end
+        c.diff = parts[1]
+        for k = 2, #parts do
+            local v = parts[k]:match("^.-:%s*(.-)$") or parts[k]:match("^.-\239\188\154%s*(.-)$") -- ":" oder "："
+            if v and v ~= "" then c.ascend = v end
+        end
     end
     for _, line in ipairs(data.lines) do
-        if TRACK_PATTERN and not c.track and type(line.leftText) == "string" then
-            local track = line.leftText:match(TRACK_PATTERN)
+        local lt = Clean(line.leftText)
+        if TRACK_PATTERN and not c.track and lt then
+            local track = lt:match(TRACK_PATTERN)
+            track = track and track:match("^%s*(.-)%s*$")
             if track and track ~= "" then c.track = track end
         end
         if qualityType and line.type == qualityType then c.crafted = true end
@@ -566,6 +662,7 @@ ns.MetaPlan = Plan -- für Tests
 
 local function UpdateGear(data)
     local gear, enchants, embs = data.gear or {}, data.ench or {}, data.emb or {}
+    ns.lastMeta = {}
     -- equipped[id] = { lvl, props } des besten getragenen Exemplars (Ringe/Schmuck können doppelt vorkommen)
     local equipped = {}
     local function wear(id, link, lvl)
@@ -578,7 +675,21 @@ local function UpdateGear(data)
         local id = LinkInfo(link)
         local lvl = link and C_Item.GetDetailedItemLevelInfo(link) or 0
         wear(id, link, lvl)
+        if link then Learn(ItemProps(link), lvl) end
         wear(ns.RedirectedID(link), link, lvl) -- umgewandeltes Set-Teil zählt auch als Ursprungs-Item
+    end
+
+    -- Zuordnung Schwierigkeit -> Pfad auch aus den Taschen lernen (nur Sprachen ohne feste Zuordnung)
+    if not TRACK_FIXED[GetLocale()] and C_Container and C_Container.GetContainerNumSlots then
+        for bag = 0, (NUM_TOTAL_EQUIPPED_BAG_SLOTS or 5) do
+            for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+                local link = C_Container.GetContainerItemLink(bag, slot)
+                local equipLoc = link and select(9, C_Item.GetItemInfo(link))
+                if equipLoc and equipLoc ~= "" then
+                    Learn(ItemProps(link), C_Item.GetDetailedItemLevelInfo(link))
+                end
+            end
+        end
     end
 
     local plan = Plan(gear, ns:GetMode())
@@ -642,12 +753,11 @@ local function UpdateGear(data)
                 local worn = equipped[it.id]
                 local low = false
                 if worn and lvl and worn.lvl < lvl then
-                    local wp, mp = worn.props, r.props
-                    local sameDiff = wp.diff and wp.diff == mp.diff
-                    local sameTrack = wp.track and wp.track == mp.track
-                    low = not (sameDiff or sameTrack)
+                    -- nicht feststellbar (z. B. Handwerk): Itemstufe entscheidet -> darunter = gelb
+                    low = not SameTier(worn.props, r.props)
                 end
-                local mark = worn and (low and CHECK_LOW or CHECK) or ""
+                local mark = worn and (low and CheckLow() or CHECK) or ""
+                ns.lastMeta[slots[n] or slots[1]] = { link = link or ("item:" .. it.id), p = r.props } -- für /mco tier
                 if n == 1 and enchBad then mark = WARN .. mark end
                 f.mark:SetText(mark)
                 f.tip = function(self)
@@ -656,8 +766,8 @@ local function UpdateGear(data)
                     GameTooltip:AddLine(" ")
                     GameTooltip:AddLine(L.WORN_BY:format(Pct(it.s), ns.TopN()), 0.26, 0.99, 0.01)
                     if low then
-                        GameTooltip:AddLine(ORANGE .. L.ITEM_LEVEL_LOW:format(worn.props.diff or worn.props.track or worn.lvl,
-                            r.props.diff or r.props.track or lvl) .. "|r", 1, 1, 1, true)
+                        GameTooltip:AddLine(ORANGE .. L.ITEM_LEVEL_LOW:format(worn.props.ascend or worn.props.track or worn.props.diff or worn.lvl,
+                            r.props.ascend or r.props.track or r.props.diff or lvl) .. "|r", 1, 1, 1, true)
                     end
                     if r.craftStats then
                         GameTooltip:AddLine(L.CRAFT_WITH:format(L[STATNAME[r.craftStats[1]]], L[STATNAME[r.craftStats[2]]]),
@@ -791,3 +901,20 @@ ns:On("ADDON_LOADED", function(name)
 end)
 ns:On("SCORES_CHANGED", function() ns.UpdateStatPanel() end)
 ns:On("CONFIG_CHANGED", function() ns.UpdateStatPanel() end)
+
+-- Fehlersuche: /mco tier - zeigt für jedes getragene Item, was das Addon aus dem Tooltip liest
+function ns.DebugTier()
+    local function show(s) return s and ("[" .. s:gsub("|", "||") .. "]") or "-" end
+    print("|cff33ff99MetaCompass|r tier (" .. GetLocale() .. ")")
+    for slot = 1, 17 do
+        local link = GetInventoryItemLink("player", slot)
+        if link then
+            local p = ItemProps(link)
+            print(("  %d %s  diff=%s track=%s ascend=%s"):format(slot, link, show(p.diff), show(p.track), show(p.ascend)))
+            local d = ns.lastMeta and ns.lastMeta[slot]
+            if d then
+                print(("     Top: %s  diff=%s track=%s ascend=%s"):format(d.link or "?", show(d.p.diff), show(d.p.track), show(d.p.ascend)))
+            end
+        end
+    end
+end

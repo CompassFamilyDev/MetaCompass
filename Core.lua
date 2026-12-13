@@ -130,6 +130,8 @@ SlashCmdList.METACOMPASS = function(msg)
         end
         print("  Baganator: " .. (not C_AddOns.IsAddOnLoaded("Baganator") and L.ST_BAG_NONE
             or (ns.baganator and ("|cff42fd02" .. L.ST_BAG_OK .. "|r") or ("|cffff5050" .. L.ST_BAG_FAIL .. "|r"))))
+    elseif cmd == "tier" and ns.DebugTier then
+        ns.DebugTier()
     elseif cmd == "simc" then
         ns.ShowSimc()
     elseif cmd == "options" and ns.settingsCategory then
