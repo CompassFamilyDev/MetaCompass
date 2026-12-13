@@ -6,13 +6,17 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.21 (2026-12-13)
+
 ### English
 - New: weapon damage (DPS) counts towards the item rating for weapon-based specs
 - New: stat priority in the item tooltip - the stat furthest from its target comes first
+- Data update (2026-12-13): new stat targets, builds and gear for Raid – Mage, Monk, Paladin
 
 ### Deutsch
 - Neu: Waffenschaden (DPS) fließt bei Waffen-Specs in die Item-Bewertung ein
 - Neu: Werte-Priorität im Item-Tooltip - der Wert, dem am meisten zum Ziel fehlt, steht oben
+- Datenupdate (2026-12-13): neue Zielwerte, Builds und Ausrüstung für Schlachtzug – Magier, Mönch, Paladin
 
 ## v1.20 (2026-12-13)
 
