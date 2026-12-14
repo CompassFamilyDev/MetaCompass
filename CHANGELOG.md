@@ -6,6 +6,16 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.23 (2026-12-14)
+
+### English
+- Fix: gear list checks items green only on the same difficulty/upgrade track as top players
+- Data update (2026-12-14): new stat targets, builds and gear for Mythic+ – all classes; Raid – Death Knight, Demon Hunter, Mage, Monk, Paladin, Priest, Rogue, Shaman, Warlock, Warrior
+
+### Deutsch
+- Fix: Ausrüstungsliste hakt Items nur noch grün ab bei gleicher Schwierigkeit/gleichem Aufwertungspfad wie die Top-Spieler
+- Datenupdate (2026-12-14): neue Zielwerte, Builds und Ausrüstung für Mythisch+ – alle Klassen; Schlachtzug – Dämonenjäger, Hexenmeister, Krieger, Magier, Mönch, Paladin, Priester, Schamane, Schurke, Todesritter
+
 ## v1.22 (2026-12-13)
 
 ### English
