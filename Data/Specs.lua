@@ -2,7 +2,7 @@
 -- Quellen: Raider.IO, Warcraft Logs, Blizzard Profile API
 -- Die Spec-Daten liegen je Klasse in Classes/<KLASSE>.lua
 MetaCompassData = {
-  generated = "2026-12-14",
+  generated = "2026-12-15",
   top = 100,
   season = "season-mn-2",
   raid = "The Venomous Abyss",
@@ -37,6 +37,7 @@ MetaCompassData = {
     [251146] = { 1311, 2776 },
     [251148] = { 1311, 2776 },
     [251153] = { 1311, 2777 },
+    [251189] = { 1309, 2770 },
     [251190] = { 1309, 2770 },
     [251191] = { 1309, 2771 },
     [251194] = { 1309, 2771 },
