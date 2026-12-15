@@ -341,9 +341,9 @@ S[265] = {
         n = 100,
         builds = {
           {
-            code = "CkQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzYWGAAwMmlZxMzyYAgx22ADYCmhtADbDAAADAAAzMjZMzsNGmZmZmhZYmZGAgZgB",
+            code = "CkQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzYWGAAwMmlZxMzyYAgx22ADYCmhtADbDAAADAAAzMjZMzsNmxMzMzMMDzMzAAMgB",
             share = 0.98,
-            agree = 0.92,
+            agree = 0.917,
             n = 98,
           },
           {
@@ -1300,36 +1300,36 @@ S[266] = {
   mplus = {
     all = {
       n = 100,
-      stats = { crit = 970, haste = 987, mastery = 969, vers = 200, primary = 3550 },
-      ratio = { crit = 0.3103, haste = 0.3157, mastery = 0.31, vers = 0.064 },
+      stats = { crit = 961, haste = 985, mastery = 969, vers = 204, primary = 3550 },
+      ratio = { crit = 0.3081, haste = 0.3158, mastery = 0.3107, vers = 0.0654 },
       items = {
-        [239648] = 0.85,
-        [239649] = 0.36,
+        [239648] = 0.84,
+        [239649] = 0.37,
         [270169] = 0.61,
-        [281029] = 0.9,
+        [281029] = 0.91,
         [268265] = 0.99,
-        [268252] = 0.77,
-        [268253] = 0.45,
-        [271092] = 0.97,
-        [271544] = 0.84,
-        [271545] = 0.85,
+        [268252] = 0.76,
+        [268253] = 0.44,
+        [271092] = 0.96,
+        [271544] = 0.83,
+        [271545] = 0.86,
         [271546] = 0.85,
         [271547] = 0.86,
-        [271548] = 0.19,
+        [271548] = 0.2,
         [271549] = 0.95,
-        [281215] = 0.97,
+        [281215] = 0.98,
         [268257] = 0.18,
         [239656] = 0.26,
-        [245769] = 0.68,
-        [281235] = 0.14,
-        [270164] = 0.27,
-        [268255] = 0.45,
-        [268232] = 0.17,
+        [245769] = 0.67,
+        [281235] = 0.13,
+        [270164] = 0.26,
+        [268255] = 0.43,
+        [268232] = 0.16,
         [240949] = 0.1,
         [271543] = 0.15,
         [271874] = 0.15,
         [271541] = 0.17,
-        [239650] = 0.12,
+        [239650] = 0.13,
         [268218] = 0.1,
         [268263] = 0.14,
         [268243] = 0.1,
@@ -1338,41 +1338,41 @@ S[266] = {
       },
       gear = {
         HEAD = {
-          { id = 271546, s = 0.85, b = "13334:6652:13846:12854:13696:13692:13698:1587:13695" },
+          { id = 271546, s = 0.85, b = "6652:13335:13846:13696:13848:13692:13698:1597:13695" },
           { id = 271874, s = 0.15, b = "6652:13696:13662:13335:13848:13846:13695" },
         },
         NECK = { { id = 268265, s = 0.99, b = "6652:13668:13334:13987:12856" } },
         SHOULDER = {
-          { id = 271544, s = 0.84, c = true, b = "13335:13694:6652:13697:12854" },
-          { id = 239650, s = 0.12, c = true, b = "12214:13667:12497:13751:14001:8790:13836", m = "32:49" },
+          { id = 271544, s = 0.83, c = true, b = "13335:13694:6652:13697:12854" },
+          { id = 239650, s = 0.13, c = true, b = "12214:13667:12497:13751:14001:8790:13836", m = "32:49" },
         },
         CHEST = { { id = 271549, s = 0.95, b = "6652:13335:12854:13690:13698:1587" } },
         WAIST = {
           {
             id = 239649,
-            s = 0.36,
+            s = 0.37,
             c = true,
             b = "12214:13667:13695:12497:13751:14001:8960:12384:8790:13836:13696",
             m = "32:49",
           },
           { id = 268257, s = 0.18, b = "6652:13696:13662:13334:12854:13695" },
-          { id = 268232, s = 0.17, b = "6652:13696:13662:13335:12854:13695" },
+          { id = 268232, s = 0.16, b = "6652:13696:13662:13335:12854:13695" },
           { id = 271543, s = 0.15, b = "6652:12854:13696:13440:1587:13695" },
         },
         LEGS = {
-          { id = 271545, s = 0.85, b = "13334:6652:12854:14049:13693:13698:1587" },
-          { id = 281235, s = 0.14, b = "6652:13662:13334:14049:12854" },
+          { id = 271545, s = 0.86, b = "13334:6652:12854:14049:13693:13698:1587" },
+          { id = 281235, s = 0.13, b = "6652:13662:13334:14049:12854" },
         },
         FEET = {
-          { id = 268255, s = 0.45, b = "6652:13662:13335:13848" },
-          { id = 271548, s = 0.19, c = true, b = "6652:13335:13848:1597" },
+          { id = 268255, s = 0.43, b = "6652:13662:13335:13848" },
+          { id = 271548, s = 0.2, c = true, b = "6652:13335:13848:1597" },
           { id = 268218, s = 0.1, b = "6652:13662:13335:12854" },
           { id = 271435, s = 0.08, c = true, b = "6652:13662:13335:10844:12854", m = "32:36" },
         },
         WRIST = {
           {
             id = 239648,
-            s = 0.85,
+            s = 0.84,
             c = true,
             b = "12214:13667:13695:12497:13751:14001:8960:12384:8790:13836:13696",
             m = "40:49",
@@ -1384,21 +1384,21 @@ S[266] = {
           { id = 268243, s = 0.1, b = "6652:13662:13334:12854" },
         },
         FINGER = {
-          { id = 281029, s = 0.9, b = "6652:13668:13334:12854" },
-          { id = 268252, s = 0.77, b = "6652:13668:13334:12854" },
+          { id = 281029, s = 0.91, b = "6652:13668:13334:12854" },
+          { id = 268252, s = 0.76, b = "6652:13668:13334:12854" },
           { id = 240949, s = 0.1, c = true, b = "12214:13667:12497:13751:14001:8790:13836", m = "36:49" },
           { id = 273792, s = 0.06, b = "13440:6652:13668:12699:12854" },
           { id = 272148, s = 0.05, b = "13668:12854" },
           { id = 251136, s = 0.05, b = "13440:6652:13668:12699:12854" },
         },
         TRINKET = {
-          { id = 281215, s = 0.97, b = "6652:13334:12856" },
+          { id = 281215, s = 0.98, b = "6652:13334:12856" },
           { id = 270169, s = 0.61, b = "6652:13334:12856" },
-          { id = 270164, s = 0.27, b = "6652:13334:12856" },
+          { id = 270164, s = 0.26, b = "6652:13334:12856" },
           { id = 273796, s = 0.06, b = "13440:6652:12699:12856" },
         },
         BACK = {
-          { id = 268253, s = 0.45, b = "6652:13662:13335:13848" },
+          { id = 268253, s = 0.44, b = "6652:13662:13335:13848" },
           {
             id = 239656,
             s = 0.26,
@@ -1408,18 +1408,18 @@ S[266] = {
           },
           { id = 271541, s = 0.17, b = "6652:13335:13848:1597" },
         },
-        MAIN_HAND = { { id = 271092, s = 0.97, b = "6652:13334:12856" } },
+        MAIN_HAND = { { id = 271092, s = 0.96, b = "6652:13334:12856" } },
         OFF_HAND = {
           {
             id = 245769,
-            s = 0.68,
+            s = 0.67,
             c = true,
             b = "12214:13667:13852:12497:13751:14001:13771:8960:8790:13836",
             m = "49:40",
           },
           { id = 268263, s = 0.14, b = "6652:13335:12856" },
+          { id = 268197, s = 0.06, b = "6652:13335:12856" },
           { id = 273779, s = 0.06, b = "13440:6652:12699:12856" },
-          { id = 268197, s = 0.05, b = "6652:13335:12856" },
         },
       },
       ench = {
@@ -1432,7 +1432,7 @@ S[266] = {
         SHOULDER = {
           id = 8001,
           item = 243991,
-          s = 0.94,
+          s = 0.93,
           name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         CHEST = {
@@ -1450,7 +1450,7 @@ S[266] = {
         FEET = {
           id = 7963,
           item = 243953,
-          s = 0.92,
+          s = 0.91,
           name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         FINGER = {
@@ -1467,25 +1467,25 @@ S[266] = {
         },
         HANDS = { id = 8727, item = 280563, s = 0.24, name = "|cnIQ4:Ancient Hash'ey Battle Art: Falco Strikes|r" },
       },
-      gems = { { id = 240906, s = 0.73 }, { id = 240983, s = 0.65 }, { id = 240890, s = 0.43 } },
+      gems = { { id = 240906, s = 0.72 }, { id = 240983, s = 0.67 }, { id = 240890, s = 0.42 } },
       emb = {
-        WAIST = { { id = 1283697, s = 0.24 } },
-        WRIST = { { id = 1283697, s = 0.84 } },
+        WAIST = { { id = 1283697, s = 0.26 } },
+        WRIST = { { id = 1283697, s = 0.82 } },
         BACK = { { id = 1283697, s = 0.17 } },
-        OFF_HAND = { { id = 1297382, s = 0.61 } },
+        OFF_HAND = { { id = 1297382, s = 0.6 } },
       },
       builds = {
         {
           code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzMzyAAAAAAAAGzYYBGYb0CNsYMzYZWmZmxMAwMjZmxMDwYGzYDAAMmZmxwwyMGwA",
-          share = 0.932,
+          share = 0.939,
           agree = 0.967,
-          n = 746,
+          n = 751,
         },
         {
           code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMzDMzoZzM2mZmZ2GAAAAAAAwYGDLwAbjWohFjZGLzyMzMmBAmZMzMmZAGzwMbAAgxMDzwwyMGwA",
-          share = 0.068,
-          agree = 0.973,
-          n = 54,
+          share = 0.061,
+          agree = 0.974,
+          n = 49,
         },
       },
     },
@@ -1518,7 +1518,7 @@ S[266] = {
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzMzyAAAAAAAAGzYYBGYb0CNsYMzYZWmZmxMAwMjZmxMDwYGzYDAAMmZmxwwyMGwA",
             share = 0.99,
-            agree = 0.966,
+            agree = 0.965,
             n = 99,
           },
           {
@@ -1537,15 +1537,15 @@ S[266] = {
         builds = {
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMegZGNbmZ2mZGzyAAAAAAAAGzYYBGYb0CNsYMzYZWmZmxMAwMjZmxMDwYGzYDAAMmZmxwwyMGwA",
-            share = 0.92,
+            share = 0.93,
             agree = 0.966,
-            n = 92,
+            n = 93,
           },
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMzMzoZjx2MzMz2AAAAAAAAGzYYBGYb0CNsYMzYZWmZmxMAwMjZmxMDwYGmZBAAMmZYGGWmxAGA",
-            share = 0.08,
-            agree = 0.955,
-            n = 8,
+            share = 0.07,
+            agree = 0.952,
+            n = 7,
           },
         },
         short = "KR",
@@ -1558,7 +1558,7 @@ S[266] = {
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzMzyAAAAAAAAGzYYBGYb0CNsYMzYZWmZmxMAwMjZmxMDwYGzYDAAMmZmxwwyMGwA",
             share = 0.69,
-            agree = 0.971,
+            agree = 0.972,
             n = 69,
           },
           {
@@ -1577,15 +1577,15 @@ S[266] = {
         builds = {
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzMzyAAAAAAAAGzYYBGYb0CNsYMzYZWmZmxMAwMjZmxMDwYGzYDAAMmZmxwwyMGwA",
-            share = 0.8,
-            agree = 0.97,
-            n = 80,
+            share = 0.79,
+            agree = 0.969,
+            n = 79,
           },
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMzmZmZ2GAAAAAAAwYGDLwAbjWohFjZGLz2MzMmBAmZMzMmZAGzYGbAAgxMzMGGWmxAGA",
-            share = 0.2,
-            agree = 0.963,
-            n = 20,
+            share = 0.21,
+            agree = 0.966,
+            n = 21,
           },
         },
         short = "RLP",
@@ -1617,15 +1617,15 @@ S[266] = {
         builds = {
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzMzyAAAAAAAAGzYYBGYb0CNsYMzYZWmZmxMAwMjZmxMDwYGzYDAAMmZmxwwyMGwA",
-            share = 0.8,
+            share = 0.79,
             agree = 0.971,
-            n = 80,
+            n = 79,
           },
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMz2MzY2GAAAAAAAwYGDLwAbjWohFjZGLz2MzMmBAmZMzMmZAGzYGbAAgxMzMGGWmxAGA",
-            share = 0.2,
-            agree = 0.973,
-            n = 20,
+            share = 0.21,
+            agree = 0.975,
+            n = 21,
           },
         },
         short = "BV",
@@ -1638,13 +1638,13 @@ S[266] = {
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzMzyAAAAAAAAGzYYBGYb0CNsYMzYZWmZmxMAwMjZmxMDwYGzYDAAMmZmxwwyMGwA",
             share = 0.81,
-            agree = 0.971,
+            agree = 0.97,
             n = 81,
           },
           {
             code = "CoQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMz2MzY2GAAAAAAAwYGDLwAbjWohFjZGLz2MzMmBAmZMzMmZAGzYGbAAgxMzMGGWmxAGA",
             share = 0.19,
-            agree = 0.969,
+            agree = 0.971,
             n = 19,
           },
         },
@@ -2688,15 +2688,15 @@ S[267] = {
       builds = {
         {
           code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMegZGNbmx2MzYWmNzMzsYmZZZMAAYGjZmZBMmxwCZgthFaswAAAjBDAwMDwYGzMbAAAmZmBAAzwA",
-          share = 0.916,
-          agree = 0.938,
-          n = 733,
+          share = 0.917,
+          agree = 0.939,
+          n = 734,
         },
         {
           code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbjx2MzY2mFzMzsYmZZZMAAYGjZmZxCMwsY0YGAzWsxAAAjBDbAAzMYMjxsBAAYmZGAAGDD",
-          share = 0.084,
-          agree = 0.884,
-          n = 67,
+          share = 0.083,
+          agree = 0.885,
+          n = 66,
         },
       },
     },
@@ -2707,9 +2707,9 @@ S[267] = {
         n = 100,
         builds = {
           {
-            code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzYWmNzMzsYmZZZMAAYGjZmZBMmxwCZgthFaswAAAjZYAAmZAGzYmZDAAwMzMAA4BGG",
+            code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMegZGNbmx2MzYWmNzMzsYmZZZMAAYGjZmZBMmxwCZgthFaswAAAjBDAwMDwYGzMbAAAmZmBAAzwA",
             share = 0.88,
-            agree = 0.937,
+            agree = 0.938,
             n = 88,
           },
           {
@@ -2769,7 +2769,7 @@ S[267] = {
           {
             code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbM2mZGzysZmZmFzMLLjBAAzYMzMLgxMGWIDsNsQjFGAAYMDDAwMDwYGzMbAAAmZmBAAPwwA",
             share = 0.93,
-            agree = 0.94,
+            agree = 0.941,
             n = 93,
           },
           {
@@ -2809,7 +2809,7 @@ S[267] = {
           {
             code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzYWmNzMzsYmZZZMAAYGjZmZBMmxwCZgthFaswAAAjBDAwMDwYGzMbAAAmZmBAAzwA",
             share = 0.91,
-            agree = 0.942,
+            agree = 0.943,
             n = 91,
           },
           {
@@ -2829,7 +2829,7 @@ S[267] = {
           {
             code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzYWmNzMzsYmZZZMAAYGjZmZBMmxwCZgthFaswAAAjBDAwMDwYGzMbAAAmZmBAAzwA",
             share = 0.93,
-            agree = 0.941,
+            agree = 0.942,
             n = 93,
           },
           {
@@ -2848,15 +2848,15 @@ S[267] = {
         builds = {
           {
             code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMMzoZzMz2MzYWmNzMzsYmZZZMAAYGjZmZBMmxwCZgthFaswAAAjBDAwMDwYGzMbAAAmZmBAAzwA",
-            share = 0.93,
+            share = 0.94,
             agree = 0.945,
-            n = 93,
+            n = 94,
           },
           {
-            code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMjZGNbmxmZGzysNzMzsYmZZZMAAYGjZmZzCMwsY0YGAzWsxAAAjZYAAwMDGzMzMAAAMzMzAAghB",
-            share = 0.07,
-            agree = 0.882,
-            n = 7,
+            code = "CsQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbM2mZGzysZmZmFzMLLjBAAzMjZmZzGMwsY0YGAzWsxAAADDDAAmZwYGzMbAAAmZmBAAPwwA",
+            share = 0.06,
+            agree = 0.897,
+            n = 6,
           },
         },
         short = "VSA",
