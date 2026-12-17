@@ -6,6 +6,14 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.27 (2026-12-17)
+
+### English
+- Author is now CompassFamilyDev
+
+### Deutsch
+- Autor ist jetzt CompassFamilyDev
+
 ## v1.26 (2026-12-17)
 
 ### English
