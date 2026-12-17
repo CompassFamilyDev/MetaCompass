@@ -1,6 +1,6 @@
 # MetaCompass
 
-**Meta builds, stat targets and gear check from the top 100 players of every spec – plus target-based upgrade arrows.**
+**Meta builds, stat targets and gear check from the top 100 players of every spec – plus target-based upgrade arrows.**<br>
 **Meta-Builds, Zielwerte und Gear-Check der Top 100 jeder Spec – dazu zielwertbasierte Upgrade-Pfeile.**
 
 World of Warcraft: Midnight · Retail
@@ -13,7 +13,10 @@ World of Warcraft: Midnight · Retail
 - **Talent builds** inside the talent window: one build per hero talent tree with its share, per dungeon and per raid boss (Mythic and Heroic). Load, compare (with markers in the tree) or copy the import code.
 - **Stat targets** at the character frame: your stats vs. the median of the top 100.
 - **Gear check / BiS list**: the most worn items per slot with item level, enchants, gems and embellishments – respecting the limit of two embellished items.
+- **Shopping list** at the auction house: missing enchants, gems and tradeable meta items, one click to search.
+- **SimulationCraft export** for Raidbots, optionally with bag items and Great Vault for Top Gear.
 - **Daily data updates**, fully automated.
+- **All client languages.** Open the settings with `/mco options`.
 
 ## Data sources
 
@@ -25,13 +28,19 @@ Only public data is used. MetaCompass is not affiliated with Blizzard Entertainm
 
 ## Installation
 
-Install via **CurseForge** (recommended – updates arrive automatically once a day).
+Install via [**CurseForge**](https://www.curseforge.com/wow/addons/metacompass) (recommended – updates arrive automatically once a day).
+
+## CompassFamily
+
+MetaCompass is part of the CompassFamily, developed by **streamontobi** and **ChriBiss** under the joint name **CompassFamilyDev**.
+
+All projects: [CurseForge](https://www.curseforge.com/members/compassfamilydev/projects) · [GitHub](https://github.com/CompassFamilyDev)
 
 ## License
 
-**All Rights Reserved.** See [LICENSE](LICENSE).
-The source is visible for transparency only. Copying, modifying, redistributing or republishing this addon or parts of it is not permitted without written permission of the author.
+**All Rights Reserved.** See [LICENSE](LICENSE).<br>
+The source is visible for transparency only. Copying, modifying, redistributing or republishing this addon or parts of it is not permitted without written permission of the authors.
 
 ---
 
-© 2026 streamontobi
+© 2026 CompassFamilyDev (streamontobi & ChriBiss)

@@ -42,7 +42,7 @@ import requests
 TOP_N = 100  # Top-Spieler je Spec für Werte, Gear-Check und Talente (per --top einstellbar)
 MIN_SCORE_PCT = 0.85  # M+: nur Spieler ab 85 % der Bestwertung des Specs (per --min-score einstellbar)
 MIN_SAMPLE = 20       # ... aber immer mindestens so viele Spieler
-UA = {"User-Agent": "MetaCompass-DataBuilder/1.0 (WoW addon by streamontobi)"}
+UA = {"User-Agent": "MetaCompass-DataBuilder/1.0 (WoW addon by CompassFamilyDev)"}
 RIO_KEY = os.environ.get("RIO_API_KEY", "").strip()  # optional: höheres Raider.IO-Limit
 
 session = requests.Session()
