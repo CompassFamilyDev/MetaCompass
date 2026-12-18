@@ -6,6 +6,14 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.28 (2026-12-18)
+
+### English
+- Data update (2026-12-18): new stat targets, builds and gear for Mythic+ – all classes; Raid – Mage, Monk, Paladin, Priest, Rogue, Shaman
+
+### Deutsch
+- Datenupdate (2026-12-18): neue Zielwerte, Builds und Ausrüstung für Mythisch+ – alle Klassen; Schlachtzug – Magier, Mönch, Paladin, Priester, Schamane, Schurke
+
 ## v1.27 (2026-12-17)
 
 ### English
