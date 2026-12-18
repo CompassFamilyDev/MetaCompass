@@ -201,6 +201,11 @@ local function ItemProps(link)
         end
     end
     if c.emb then c.crafted = true end
+    -- Umgewandelte Set-Teile (Katalysator) tragen Handwerks-Merkmale des Ursprungs, sind aber kein Handwerk
+    if c.crafted and ns.SetIDOf then
+        local sid = ns.SetIDOf(link)
+        if sid and sid ~= 0 then c.crafted = nil; c.emb = nil end
+    end
     infoCache[link] = c
     return c
 end
@@ -262,8 +267,9 @@ local function SourceText(id, link, crafted)
         if boss and inst then return boss .. " – " .. inst end
         if boss or inst then return boss or inst end
     end
+    local setID = ns.SetIDOf and ns.SetIDOf(link or id)
+    if setID and setID ~= 0 then return L.SRC_SET end -- Set-Teile sind nie Handwerk
     if crafted then return L.SRC_CRAFTED end
-    if link and ns.SetIDOf and ns.SetIDOf(link) then return L.SRC_SET end
     return nil
 end
 

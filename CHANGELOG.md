@@ -6,13 +6,11 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
-## v1.28 (2026-12-18)
-
 ### English
-- Data update (2026-12-18): new stat targets, builds and gear for Mythic+ – all classes; Raid – Mage, Monk, Paladin, Priest, Rogue, Shaman
+- Catalyst-converted set pieces are no longer shown as crafted (source and crafting icon)
 
 ### Deutsch
-- Datenupdate (2026-12-18): neue Zielwerte, Builds und Ausrüstung für Mythisch+ – alle Klassen; Schlachtzug – Magier, Mönch, Paladin, Priester, Schamane, Schurke
+- Umgewandelte Set-Teile (Katalysator) werden nicht mehr als Handwerk angezeigt (Quelle und Handwerkssymbol)
 
 ## v1.27 (2026-12-17)
 
