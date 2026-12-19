@@ -6,13 +6,19 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.30 (2026-12-19)
+
 ### English
 - Catalyst-converted set pieces are no longer shown as crafted (source and crafting icon)
 - Source "Crafted" now comes from the game's item tooltip instead of the top players' data
+- Fix: crafted source from item tooltip; manual release can skip CurseForge / Quelle Handwerk aus Tooltip; manueller Release optional ohne CurseForge
+- upload
 
 ### Deutsch
 - Umgewandelte Set-Teile (Katalysator) werden nicht mehr als Handwerk angezeigt (Quelle und Handwerkssymbol)
 - Quelle "Handwerk" kommt jetzt aus dem Tooltip des Spiels statt aus den Daten der Top-Spieler
+- Fix: crafted source from item tooltip; manual release can skip CurseForge / Quelle Handwerk aus Tooltip; manueller Release optional ohne CurseForge
+- upload
 
 ## v1.27 (2026-12-17)
 
