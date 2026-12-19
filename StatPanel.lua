@@ -206,6 +206,7 @@ local function ItemProps(link)
         local sid = ns.SetIDOf(link)
         if sid and sid ~= 0 then c.crafted = nil; c.emb = nil end
     end
+    c.loaded = true -- Tooltip war lesbar: die Handwerks-Angabe stammt aus dem Spiel, nicht aus den Daten
     infoCache[link] = c
     return c
 end
@@ -255,6 +256,13 @@ function ns.RedirectedID(link)
         if tonumber(t[p + 1 + i * 2]) == 64 then return tonumber(t[p + 2 + i * 2]) end
     end
     return nil
+end
+
+-- Handwerk? Der Tooltip des Spiels entscheidet (Handwerksqualität). Das Daten-Flag (it.c) kommt von den
+-- Top-Spielern und stimmt nicht bei umgewandelten Teilen (Katalysator): nur Rückfall, solange der Tooltip fehlt.
+local function IsCrafted(it, props)
+    if props and props.loaded then return props.crafted and true or false end
+    return (it and it.c) and true or false
 end
 
 -- Herkunft eines Items: Boss und Instanz aus dem Dungeon-Journal (Namen in der Spielsprache),
@@ -789,7 +797,7 @@ local function UpdateGear(data)
                                 and (GREY .. (C_Item.GetItemInfo(o.id) or "…") .. " (" .. L.EMB_SHORT .. ")|r")
                                 or ItemText(o.id)
                             GameTooltip:AddDoubleLine("  " .. txt, Pct(o.s))
-                            local osrc = SourceText(o.id, olink, o.c or ItemProps(olink or ("item:" .. o.id)).crafted)
+                            local osrc = SourceText(o.id, olink, IsCrafted(o, ItemProps(olink or ("item:" .. o.id))))
                             if osrc then GameTooltip:AddLine("      " .. osrc, 0.6, 0.6, 0.6) end
                         end
                     end
@@ -809,7 +817,7 @@ local function UpdateGear(data)
                         GameTooltip:AddLine(enchBad and (ORANGE .. L.ENCHANT_DIFFERS .. "|r") or (GREEN .. L.ENCHANT_OK .. "|r"))
                     end
                     -- Herkunft des Items unten im Tooltip
-                    local src = SourceText(it.id, link, it.c or r.props.crafted)
+                    local src = SourceText(it.id, link, IsCrafted(it, r.props))
                     if src then
                         GameTooltip:AddLine(" ")
                         GameTooltip:AddDoubleLine(L.SRC_LABEL, src, 1, 1, 1, 1, 0.82, 0.2)

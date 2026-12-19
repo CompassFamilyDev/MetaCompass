@@ -1,0 +1,120 @@
+name: Release (täglich)
+
+# Einmal am Tag den aktuellen Stand zu CurseForge - aber erst, wenn der Datenlauf FERTIG ist:
+# Auslöser ist das Ende von "Daten". Der erste erfolgreiche Datenlauf eines Tages (UTC) macht den
+# Release, alle weiteren Läufe am selben Tag nicht -> Spieler bekommen genau ein Update pro Tag.
+# Der Nachtlauf startet 23:07 UTC und ist gegen 04:40 UTC fertig (05:40 Winter / 06:40 Sommer).
+# Schlägt er fehl, released der nächste erfolgreiche Lauf am selben Tag.
+# Von Hand ("Run workflow") wird immer released, wenn es Neues gibt. Eigener Code-Release: Tag v* pushen.
+on:
+  # Sicherung 3: falls GitHub den Release nach dem Datenlauf nicht auslöst (Störung, verspäteter
+  # Lauf), released dieser Zeitplan den neuesten Stand - 05:47 UTC = 06:47 Winter / 07:47 Sommer.
+  # Ist heute schon released, passiert nichts.
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_run:
+    workflows: ["Daten"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      curseforge:
+        description: "Auf CurseForge hochladen? (aus = nur GitHub-Release, zählt nicht als Tagesrelease)"
+        type: boolean
+        default: false
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: metacompass-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # nach "Daten" nur, wenn der Lauf grün war
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main          # neuester Stand inkl. der gerade committeten Daten
+          fetch-depth: 0
+
+      - name: Seit dem letzten Release etwas neu?
+        id: check
+        if: github.event_name != 'push'
+        run: |
+          TODAY=$(date -u +%F)
+          # Automatisch höchstens ein Release pro Tag (Datum des Tags, annotiert = Erstellzeit)
+          if [ "${{ github.event_name }}" = "workflow_run" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+            DONE=$(git for-each-ref 'refs/tags/v*' --format='%(creatordate:short) %(contents:subject)' \
+                   | grep -v 'ohne CurseForge' | grep -c "^$TODAY " || true)
+            if [ "$DONE" -gt 0 ]; then
+              echo "Heute ($TODAY) schon released - kein weiteres Update."
+              echo "go=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          # letzter Release MIT CurseForge (Tags "ohne CurseForge" zählen nicht)
+          LAST=$(git for-each-ref --sort=-creatordate 'refs/tags/v*' --format='%(refname:short) %(contents:subject)' \
+                 | grep -v 'ohne CurseForge' | head -1 | cut -d' ' -f1)
+          if [ -n "$LAST" ] && git diff --quiet "$LAST" HEAD -- . ':(exclude)Data/specs.json' ':(exclude)CHANGELOG.md' \
+               ':(exclude)tools' ':(exclude).github' ':(exclude)README.md'; then
+            echo "Nichts Neues seit $LAST - kein Release."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            # Version = <Content>.<Update>: vorne die Zahl aus der Datei VERSION (bei neuem Content
+            # hochsetzen: 1 -> 2), hinten fortlaufend ab 1. Beispiel: v1.1, v1.2 ... danach v2.1, v2.2 ...
+            MAJOR=$(tr -dc '0-9.' < VERSION | cut -d. -f1); MAJOR=${MAJOR:-1}
+            N=$(( $(git tag -l "v$MAJOR.*" | grep -cE "^v$MAJOR\.[0-9]+$" || true) + 1 ))
+            while git rev-parse -q --verify "refs/tags/v$MAJOR.$N" >/dev/null; do N=$((N+1)); done
+            TAG="v$MAJOR.$N"
+            # Tag wird erst im nächsten Schritt gesetzt - NACH dem Changelog-Commit, damit der Packager
+            # genau den getaggten Stand baut (sonst wird es eine Alpha wie "v1.15-1-g8174968")
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Changelog dieser Version (Commit-Nachrichten, "Unreleased" aus CHANGELOG.md, Datenzeile).
+      # CurseForge zeigt CHANGELOG-release.md als Changelog der Datei (siehe .pkgmeta).
+      # Reihenfolge: Changelog committen -> pushen -> DANN den Tag auf genau diesen Commit setzen.
+      - name: Changelog erstellen und Version taggen
+        if: github.event_name == 'push' || steps.check.outputs.go == 'true'
+        run: |
+          set -e
+          git config user.name "metacompass-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # Tag wurde von Hand gepusht: nur den Changelog erzeugen, nichts committen
+            python3 tools/changelog.py "${GITHUB_REF_NAME}"
+            exit 0
+          fi
+          TAG="${{ steps.check.outputs.tag }}"
+          python3 tools/changelog.py "$TAG"
+          if ! git diff --quiet -- CHANGELOG.md; then
+            git add CHANGELOG.md
+            git commit -m "Changelog $TAG"
+            for i in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push origin HEAD:main && break
+              git rebase --abort 2>/dev/null || true
+              sleep 10
+            done
+          fi
+          # annotiert: trägt das Erstelldatum (für "heute schon released?")
+          NOTE=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.curseforge }}" != "true" ]; then
+            NOTE=" - ohne CurseForge"
+          fi
+          git tag -a "$TAG" -m "Release $TAG ($(date -u +%F))$NOTE"
+          git push origin "$TAG"
+
+      - name: Paket bauen und auf CurseForge hochladen
+        if: github.event_name == 'push' || steps.check.outputs.go == 'true'
+        uses: BigWigsMods/packager@v2
+        env:
+          # Von Hand nur mit Haken "Auf CurseForge hochladen" (leerer Key = Packager überspringt CurseForge);
+          # täglicher Lauf und Tag-Push laden immer hoch
+          CF_API_KEY: ${{ (github.event_name != 'workflow_dispatch' || inputs.curseforge) && secrets.CF_API_KEY || '' }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}   # das fertige Zip zusätzlich unter "Releases" auf GitHub
