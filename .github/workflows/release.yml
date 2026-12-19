@@ -16,6 +16,11 @@ on:
     workflows: ["Daten"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      curseforge:
+        description: "Auf CurseForge hochladen? (aus = nur GitHub-Release, zählt nicht als Tagesrelease)"
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -44,14 +49,17 @@ jobs:
           TODAY=$(date -u +%F)
           # Automatisch höchstens ein Release pro Tag (Datum des Tags, annotiert = Erstellzeit)
           if [ "${{ github.event_name }}" = "workflow_run" ] || [ "${{ github.event_name }}" = "schedule" ]; then
-            DONE=$(git for-each-ref 'refs/tags/v*' --format='%(creatordate:short)' | grep -c "^$TODAY$" || true)
+            DONE=$(git for-each-ref 'refs/tags/v*' --format='%(creatordate:short) %(contents:subject)' \
+                   | grep -v 'ohne CurseForge' | grep -c "^$TODAY " || true)
             if [ "$DONE" -gt 0 ]; then
               echo "Heute ($TODAY) schon released - kein weiteres Update."
               echo "go=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           fi
-          LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          # letzter Release MIT CurseForge (Tags "ohne CurseForge" zählen nicht)
+          LAST=$(git for-each-ref --sort=-creatordate 'refs/tags/v*' --format='%(refname:short) %(contents:subject)' \
+                 | grep -v 'ohne CurseForge' | head -1 | cut -d' ' -f1)
           if [ -n "$LAST" ] && git diff --quiet "$LAST" HEAD -- . ':(exclude)Data/specs.json' ':(exclude)CHANGELOG.md' \
                ':(exclude)tools' ':(exclude).github' ':(exclude)README.md'; then
             echo "Nichts Neues seit $LAST - kein Release."
@@ -95,12 +103,18 @@ jobs:
             done
           fi
           # annotiert: trägt das Erstelldatum (für "heute schon released?")
-          git tag -a "$TAG" -m "Release $TAG ($(date -u +%F))"
+          NOTE=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.curseforge }}" != "true" ]; then
+            NOTE=" - ohne CurseForge"
+          fi
+          git tag -a "$TAG" -m "Release $TAG ($(date -u +%F))$NOTE"
           git push origin "$TAG"
 
       - name: Paket bauen und auf CurseForge hochladen
         if: github.event_name == 'push' || steps.check.outputs.go == 'true'
         uses: BigWigsMods/packager@v2
         env:
-          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          # Von Hand nur mit Haken "Auf CurseForge hochladen" (leerer Key = Packager überspringt CurseForge);
+          # täglicher Lauf und Tag-Push laden immer hoch
+          CF_API_KEY: ${{ (github.event_name != 'workflow_dispatch' || inputs.curseforge) && secrets.CF_API_KEY || '' }}
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}   # das fertige Zip zusätzlich unter "Releases" auf GitHub
