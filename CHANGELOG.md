@@ -6,11 +6,17 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.29 (2026-12-19)
+
 ### English
 - Catalyst-converted set pieces are no longer shown as crafted (source and crafting icon)
+- Fix: catalyst set pieces no longer shown as crafted / Katalysator-Set-Teile nicht mehr als Handwerk angezeigt
+- Data update (2026-12-19): new stat targets, builds and gear for Mythic+ – all classes; Raid – Death Knight, Demon Hunter, Druid, Evoker, Shaman, Warlock, Warrior
 
 ### Deutsch
 - Umgewandelte Set-Teile (Katalysator) werden nicht mehr als Handwerk angezeigt (Quelle und Handwerkssymbol)
+- Fix: catalyst set pieces no longer shown as crafted / Katalysator-Set-Teile nicht mehr als Handwerk angezeigt
+- Datenupdate (2026-12-19): neue Zielwerte, Builds und Ausrüstung für Mythisch+ – alle Klassen; Schlachtzug – Druide, Dämonenjäger, Hexenmeister, Krieger, Rufer, Schamane, Todesritter
 
 ## v1.27 (2026-12-17)
 
