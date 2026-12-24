@@ -1,4 +1,4 @@
-## Interface: 120007, 120107
+## Interface: 120107
 ## Title: MetaCompass
 ## Notes: Meta stat targets & talent builds from the top 100 players per spec, plus target-based upgrade arrows.
 ## Notes-deDE: Meta-Zielwerte und Talentbuilds der Top 100 pro Spec, dazu zielwertbasierte Upgrade-Pfeile.
