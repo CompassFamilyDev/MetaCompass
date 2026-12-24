@@ -6,6 +6,16 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.35 (2026-12-24)
+
+### English
+- Updated license and interface number
+- Data update (2026-12-24): new stat targets, builds and gear for Mythic+ – all classes; Raid – Druid, Evoker, Hunter, Mage, Monk, Paladin
+
+### Deutsch
+- Lizenz und Interface-Nummer aktualisiert
+- Datenupdate (2026-12-24): neue Zielwerte, Builds und Ausrüstung für Mythisch+ – alle Klassen; Schlachtzug – Druide, Jäger, Magier, Mönch, Paladin, Rufer
+
 ## v1.34 (2026-12-23)
 
 ### English
