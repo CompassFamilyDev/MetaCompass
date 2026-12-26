@@ -7,15 +7,15 @@ S[250] = {
   mplus = {
     all = {
       n = 100,
-      stats = { crit = 1016, haste = 1088, mastery = 793, vers = 311, primary = 2535 },
-      ratio = { crit = 0.3167, haste = 0.3392, mastery = 0.2472, vers = 0.0969 },
+      stats = { crit = 1017, haste = 1087, mastery = 793, vers = 311, primary = 2535 },
+      ratio = { crit = 0.317, haste = 0.3388, mastery = 0.2472, vers = 0.0969 },
       items = {
         [268259] = 0.56,
         [281029] = 0.91,
         [268265] = 0.99,
         [237834] = 0.92,
         [268266] = 0.74,
-        [237836] = 0.46,
+        [237836] = 0.47,
         [281215] = 0.82,
         [271472] = 0.95,
         [271473] = 0.9,
@@ -23,15 +23,15 @@ S[250] = {
         [271477] = 0.9,
         [268245] = 0.22,
         [268213] = 0.96,
-        [268253] = 0.56,
+        [268253] = 0.57,
         [270175] = 0.99,
         [271469] = 0.22,
         [271476] = 0.25,
         [237828] = 0.34,
-        [271475] = 0.45,
+        [271475] = 0.44,
         [272256] = 0.1,
         [271471] = 0.25,
-        [239656] = 0.17,
+        [239656] = 0.16,
         [270173] = 0.17,
         [271878] = 0.09,
         [268244] = 0.08,
@@ -87,20 +87,20 @@ S[250] = {
         HANDS = {
           {
             id = 237836,
-            s = 0.46,
+            s = 0.47,
             c = true,
             b = "12214:13667:12497:13751:14001:8960:12384:8790:13836",
             m = "40:32",
           },
-          { id = 271475, s = 0.45, b = "6652:13335:12854:13691:13697:1587" },
+          { id = 271475, s = 0.44, b = "6652:13335:12854:13691:13697:1587" },
         },
         FINGER = {
           { id = 281029, s = 0.91, b = "6652:13668:13334:12854" },
           { id = 268266, s = 0.74, b = "6652:13668:13335:12854" },
           { id = 240949, s = 0.07, c = true, b = "12214:13667:12497:13751:14001:8790:13836", m = "32:36" },
-          { id = 159459, s = 0.07, b = "13440:6652:13668:12699:12854" },
           { id = 273792, s = 0.06, b = "13440:6652:13668:12699:12854" },
-          { id = 268252, s = 0.05, b = "6652:13668:13335:12854" },
+          { id = 159459, s = 0.06, b = "13440:6652:13668:12699:12854" },
+          { id = 268252, s = 0.06, b = "6652:13668:13335:12854" },
         },
         TRINKET = {
           { id = 270175, s = 0.99, b = "6652:13335:13848" },
@@ -108,11 +108,11 @@ S[250] = {
           { id = 270173, s = 0.17, b = "6652:13335:13848" },
         },
         BACK = {
-          { id = 268253, s = 0.56, b = "6652:13662:13335:13848" },
+          { id = 268253, s = 0.57, b = "6652:13662:13335:13848" },
           { id = 271469, s = 0.22, b = "6652:13335:13848:1597" },
           {
             id = 239656,
-            s = 0.17,
+            s = 0.16,
             c = true,
             b = "12214:13667:12497:13751:14001:8960:12384:8790:13836",
             m = "36:40",
@@ -124,13 +124,13 @@ S[250] = {
         HEAD = {
           id = 7991,
           item = 243981,
-          s = 0.58,
+          s = 0.57,
           name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         SHOULDER = {
           id = 7973,
           item = 243963,
-          s = 0.6,
+          s = 0.59,
           name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         CHEST = {
@@ -148,7 +148,7 @@ S[250] = {
         FEET = {
           id = 8019,
           item = 244009,
-          s = 0.64,
+          s = 0.63,
           name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         FINGER = {
@@ -159,12 +159,12 @@ S[250] = {
         },
         MAIN_HAND = { id = 6241, item = 0, s = 0.99, name = "Rune of Sanguination" },
       },
-      gems = { { id = 240983, s = 0.96 }, { id = 240890, s = 0.69 }, { id = 240906, s = 0.31 } },
+      gems = { { id = 240983, s = 0.96 }, { id = 240890, s = 0.69 }, { id = 240906, s = 0.3 } },
       emb = {
         WRIST = { { id = 1283697, s = 0.9 } },
-        HANDS = { { id = 1283697, s = 0.44 } },
+        HANDS = { { id = 1283697, s = 0.45 } },
         FEET = { { id = 1283697, s = 0.34 } },
-        BACK = { { id = 1283697, s = 0.14 } },
+        BACK = { { id = 1283697, s = 0.13 } },
       },
       builds = {
         {
@@ -270,7 +270,7 @@ S[250] = {
           {
             code = "CoPAAAAAAAAAAAAAAAAAAAAAAwMzyMzwMmZmhZbmZmmZZmZMzMAAAAAmhZmZmZMzYAAzMzMzAAAYgBmxiGLbgsNgNAzYAAAmZAMA",
             share = 0.99,
-            agree = 0.983,
+            agree = 0.984,
             n = 99,
           },
           {
@@ -290,7 +290,7 @@ S[250] = {
           {
             code = "CoPAAAAAAAAAAAAAAAAAAAAAAwMzyMzwMmZmhZbmZmmZZmZMzMAAAAAmhZmZmZMzYAAzMzMzAAAYgBmxiGLbgsNgNAzYAAAmZAMA",
             share = 0.96,
-            agree = 0.985,
+            agree = 0.984,
             n = 96,
           },
           {
@@ -1268,8 +1268,8 @@ S[251] = {
   mplus = {
     all = {
       n = 100,
-      stats = { crit = 1144, haste = 750, mastery = 1213, vers = 107, primary = 2776 },
-      ratio = { crit = 0.3559, haste = 0.2334, mastery = 0.3774, vers = 0.0333 },
+      stats = { crit = 1142, haste = 746, mastery = 1212, vers = 107, primary = 2775 },
+      ratio = { crit = 0.3561, haste = 0.2326, mastery = 0.3779, vers = 0.0334 },
       items = {
         [268259] = 0.62,
         [281029] = 0.93,
@@ -1277,27 +1277,27 @@ S[251] = {
         [237834] = 0.91,
         [268202] = 1.0,
         [281215] = 0.86,
-        [271472] = 0.9,
+        [271472] = 0.89,
         [271473] = 0.88,
         [271474] = 0.91,
-        [271475] = 0.84,
+        [271475] = 0.83,
         [268209] = 0.98,
         [271477] = 0.94,
-        [268245] = 0.2,
-        [251513] = 0.66,
-        [268253] = 0.59,
+        [268245] = 0.19,
+        [251513] = 0.65,
+        [268253] = 0.58,
         [270175] = 1.0,
-        [237828] = 0.42,
+        [237828] = 0.44,
         [271878] = 0.12,
-        [271469] = 0.29,
+        [271469] = 0.28,
         [271471] = 0.3,
-        [271476] = 0.24,
-        [237836] = 0.12,
-        [268252] = 0.1,
+        [271476] = 0.23,
+        [237836] = 0.13,
+        [268252] = 0.09,
         [239656] = 0.09,
         [281239] = 0.09,
         [270173] = 0.13,
-        [240949] = 0.15,
+        [240949] = 0.16,
       },
       gear = {
         HEAD = {
@@ -1306,8 +1306,8 @@ S[251] = {
         },
         NECK = { { id = 268265, s = 0.97, b = "6652:13668:13334:13987:12856" } },
         SHOULDER = {
-          { id = 271472, s = 0.9, c = true, b = "6652:13335:13694:13697:12854" },
-          { id = 237835, s = 0.05, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "49:40" },
+          { id = 271472, s = 0.89, c = true, b = "6652:13335:13694:13697:12854" },
+          { id = 237835, s = 0.06, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "49:40" },
         },
         CHEST = {
           { id = 271477, s = 0.94, b = "6652:13335:13848:13690:13698:1597" },
@@ -1324,13 +1324,13 @@ S[251] = {
         FEET = {
           {
             id = 237828,
-            s = 0.42,
+            s = 0.44,
             c = true,
             b = "12214:13667:12497:13751:14001:8960:12384:8791:13836",
             m = "36:40",
           },
-          { id = 271476, s = 0.24, b = "6652:13335:12854:1587" },
-          { id = 268245, s = 0.2, b = "6652:13662:13335:12854" },
+          { id = 271476, s = 0.23, b = "6652:13335:12854:1587" },
+          { id = 268245, s = 0.19, b = "6652:13662:13335:12854" },
           { id = 272256, s = 0.07, b = "13662:12854" },
         },
         WRIST = {
@@ -1341,17 +1341,16 @@ S[251] = {
             b = "12214:13667:13695:12497:13751:14001:8960:12384:8791:13836:13696",
             m = "36:40",
           },
-          { id = 268239, s = 0.05, b = "6652:13695:13662:13335:12854" },
         },
         HANDS = {
-          { id = 271475, s = 0.84, b = "13335:13691:6652:13697:12854" },
-          { id = 237836, s = 0.12, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "49:32" },
+          { id = 271475, s = 0.83, b = "13335:13691:6652:13697:12854" },
+          { id = 237836, s = 0.13, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "49:32" },
         },
         FINGER = {
           { id = 281029, s = 0.93, b = "6652:13668:13334:12854" },
-          { id = 251513, s = 0.66, b = "12214:13667:8960:12497:13751:14001:13836" },
-          { id = 240949, s = 0.15, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "49:36" },
-          { id = 268252, s = 0.1, b = "6652:13668:13334:12854" },
+          { id = 251513, s = 0.65, b = "12214:13667:8960:12497:13751:14001:13836" },
+          { id = 240949, s = 0.16, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "40:32" },
+          { id = 268252, s = 0.09, b = "6652:13668:13334:12854" },
         },
         TRINKET = {
           { id = 270175, s = 1.0, b = "6652:13334:12856" },
@@ -1359,8 +1358,8 @@ S[251] = {
           { id = 270173, s = 0.13, b = "6652:13335:13848" },
         },
         BACK = {
-          { id = 268253, s = 0.59, b = "6652:13662:13335:13848" },
-          { id = 271469, s = 0.29, b = "13334:6652:12854:1587" },
+          { id = 268253, s = 0.58, b = "6652:13662:13335:13848" },
+          { id = 271469, s = 0.28, b = "13334:6652:12854:1587" },
           { id = 239656, s = 0.09, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "36:40" },
         },
         MAIN_HAND = { { id = 268209, s = 0.98, b = "6652:13334:12856" } },
@@ -1394,7 +1393,7 @@ S[251] = {
         FEET = {
           id = 7963,
           item = 243953,
-          s = 0.62,
+          s = 0.63,
           name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         FINGER = {
@@ -1403,13 +1402,13 @@ S[251] = {
           s = 0.98,
           name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
-        MAIN_HAND = { id = 3368, item = 0, s = 0.83, name = "Rune of the Fallen Crusader" },
-        OFF_HAND = { id = 3847, item = 0, s = 0.83, name = "Rune of the Stoneskin Gargoyle" },
+        MAIN_HAND = { id = 3368, item = 0, s = 0.81, name = "Rune of the Fallen Crusader" },
+        OFF_HAND = { id = 3847, item = 0, s = 0.81, name = "Rune of the Stoneskin Gargoyle" },
       },
-      gems = { { id = 240983, s = 0.81 }, { id = 240890, s = 0.43 }, { id = 240908, s = 0.35 } },
+      gems = { { id = 240983, s = 0.79 }, { id = 240890, s = 0.41 }, { id = 240908, s = 0.37 } },
       emb = {
-        WRIST = { { id = 1283697, s = 0.51 }, { id = 1251905, s = 0.4 } },
-        FEET = { { id = 1283697, s = 0.31 } },
+        WRIST = { { id = 1283697, s = 0.5 }, { id = 1251905, s = 0.41 } },
+        FEET = { { id = 1283697, s = 0.32 } },
       },
       builds = {
         {
@@ -1433,9 +1432,9 @@ S[251] = {
         n = 100,
         builds = {
           {
-            code = "CsPAAAAAAAAAAAAAAAAAAAAAAMAzMjZMzYY2mxMzMmZGNzYMGmZMYmZmZmZmZGAAAAAAAAAGz2ADYBsMMhMWwMjZmBGAGmZAYwA",
+            code = "CsPAAAAAAAAAAAAAAAAAAAAAAMAzMMjZYY2mZmZmZbmZ0MjxYYmxgZmZmZmZmZAAAAAAAAAYMbDMgFwywEyYBzMmZGYAYYmBgBD",
             share = 1.0,
-            agree = 0.961,
+            agree = 0.97,
             n = 100,
           },
         },
@@ -1489,7 +1488,7 @@ S[251] = {
           {
             code = "CsPAAAAAAAAAAAAAAAAAAAAAAMAzMMjxYY2mZmZmZbmZ0MjxYYmxgZmZmZmZmZAAAAAAAAAYMbDMgFwywEyYBzMmZGYAYYmBgBD",
             share = 0.99,
-            agree = 0.968,
+            agree = 0.969,
             n = 99,
           },
           {
@@ -1551,7 +1550,7 @@ S[251] = {
           {
             code = "CsPAAAAAAAAAAAAAAAAAAAAAAMAzMMjZYY2mZmZmZbmZ0MjxYYmxgZmZmZmZmZAAAAAAAAAYMbDMgFwywEyYBzMmZGYAYYmBgBD",
             share = 1.0,
-            agree = 0.968,
+            agree = 0.969,
             n = 100,
           },
         },
@@ -2392,39 +2391,39 @@ S[252] = {
   mplus = {
     all = {
       n = 100,
-      stats = { crit = 1177, haste = 641, mastery = 1204, vers = 105, primary = 2594 },
-      ratio = { crit = 0.3764, haste = 0.205, mastery = 0.385, vers = 0.0336 },
+      stats = { crit = 1180, haste = 641, mastery = 1201, vers = 105, primary = 2593 },
+      ratio = { crit = 0.3774, haste = 0.205, mastery = 0.3841, vers = 0.0336 },
       items = {
-        [268259] = 0.5,
-        [237828] = 0.75,
+        [268259] = 0.49,
+        [237828] = 0.74,
         [281029] = 0.91,
         [268265] = 0.98,
         [237834] = 0.86,
         [281215] = 0.61,
-        [271472] = 0.86,
+        [271472] = 0.87,
         [271473] = 0.89,
-        [271475] = 0.8,
+        [271475] = 0.79,
         [271477] = 0.97,
         [268213] = 0.91,
         [281239] = 0.08,
         [268253] = 0.47,
         [270175] = 0.96,
-        [237835] = 0.11,
+        [237835] = 0.1,
         [271469] = 0.29,
-        [271471] = 0.39,
+        [271471] = 0.4,
         [271474] = 0.9,
         [272149] = 0.11,
         [270173] = 0.36,
         [268245] = 0.09,
         [251513] = 0.18,
-        [251136] = 0.08,
+        [251136] = 0.09,
         [271878] = 0.1,
         [239656] = 0.17,
-        [271476] = 0.09,
-        [240949] = 0.2,
-        [237836] = 0.15,
+        [271476] = 0.1,
+        [237836] = 0.16,
         [268249] = 0.16,
-        [273792] = 0.11,
+        [240949] = 0.18,
+        [273792] = 0.12,
       },
       gear = {
         HEAD = {
@@ -2433,13 +2432,13 @@ S[252] = {
         },
         NECK = { { id = 268265, s = 0.98, b = "6652:13668:13334:13987:12856" } },
         SHOULDER = {
-          { id = 271472, s = 0.86, c = true, b = "12854:13694:13697:1587" },
-          { id = 237835, s = 0.11, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "36:40" },
+          { id = 271472, s = 0.87, c = true, b = "12854:13694:13697:1587" },
+          { id = 237835, s = 0.1, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "36:40" },
         },
         CHEST = { { id = 271477, s = 0.97, b = "13334:6652:13690:13698:12854" } },
         WAIST = {
-          { id = 268259, s = 0.5, b = "6652:13696:13662:13334:12854:13695" },
-          { id = 271471, s = 0.39, c = true, b = "13334:6652:12854:13696:1587:13695" },
+          { id = 268259, s = 0.49, b = "6652:13696:13662:13334:12854:13695" },
+          { id = 271471, s = 0.4, c = true, b = "13334:6652:12854:13696:1587:13695" },
         },
         LEGS = {
           { id = 271473, s = 0.89, b = "13334:6652:13708:12854:13693:13698:1587" },
@@ -2448,13 +2447,13 @@ S[252] = {
         FEET = {
           {
             id = 237828,
-            s = 0.75,
+            s = 0.74,
             c = true,
             b = "12214:13667:12497:13751:14001:8960:12384:8791:13836",
             m = "32:40",
           },
+          { id = 271476, s = 0.1, b = "6652:13335:12854:1587" },
           { id = 268245, s = 0.09, b = "6652:13662:13335:12854" },
-          { id = 271476, s = 0.09, b = "6652:13335:12854:1587" },
         },
         WRIST = {
           {
@@ -2467,10 +2466,10 @@ S[252] = {
           { id = 268239, s = 0.05, b = "6652:13696:13662:13335:12854" },
         },
         HANDS = {
-          { id = 271475, s = 0.8, b = "12854:13691:13697:1587" },
+          { id = 271475, s = 0.79, b = "12854:13691:13697:1587" },
           {
             id = 237836,
-            s = 0.15,
+            s = 0.16,
             c = true,
             b = "12214:13667:12497:13751:14001:8960:12384:8790:13836",
             m = "36:49",
@@ -2478,11 +2477,11 @@ S[252] = {
         },
         FINGER = {
           { id = 281029, s = 0.91, b = "6652:13668:13334:12854" },
-          { id = 240949, s = 0.2, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "32:36" },
           { id = 251513, s = 0.18, b = "12214:13667:8960:12497:13751:14001:13836" },
+          { id = 240949, s = 0.18, c = true, b = "12214:13667:12497:13751:14001:8791:13836", m = "32:40" },
           { id = 268249, s = 0.16, b = "6652:13668:13334:12854" },
+          { id = 273792, s = 0.12, b = "13440:6652:13668:12699:12854" },
           { id = 272149, s = 0.11, b = "13668:12854" },
-          { id = 273792, s = 0.11, b = "13440:6652:13668:12699:12854" },
         },
         TRINKET = {
           { id = 270175, s = 0.96, b = "6652:13334:12856" },
@@ -2509,7 +2508,7 @@ S[252] = {
         HEAD = {
           id = 8017,
           item = 244007,
-          s = 0.57,
+          s = 0.58,
           name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         SHOULDER = {
@@ -2536,7 +2535,7 @@ S[252] = {
           s = 0.54,
           name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
-        HANDS = { id = 8727, item = 280563, s = 0.21, name = "|cnIQ4:Ancient Hash'ey Battle Art: Falco Strikes|r" },
+        HANDS = { id = 8727, item = 280563, s = 0.22, name = "|cnIQ4:Ancient Hash'ey Battle Art: Falco Strikes|r" },
         FINGER = {
           id = 7967,
           item = 243957,
@@ -2545,17 +2544,17 @@ S[252] = {
         },
         MAIN_HAND = { id = 6245, item = 0, s = 0.99, name = "Rune of the Apocalypse" },
       },
-      gems = { { id = 240983, s = 0.87 }, { id = 240908, s = 0.5 }, { id = 240898, s = 0.35 } },
+      gems = { { id = 240983, s = 0.87 }, { id = 240908, s = 0.51 }, { id = 240898, s = 0.35 } },
       emb = {
-        FEET = { { id = 1283697, s = 0.73 } },
+        FEET = { { id = 1283697, s = 0.72 } },
         WRIST = { { id = 1283697, s = 0.79 } },
         BACK = { { id = 1283697, s = 0.11 } },
       },
       builds = {
         {
-          code = "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMGDz2MzMTz2MzYmZMAAAAAAAAMPwYYAwyMY2MzYmZMwAzYTjlFAbTshBMDgZmZmxMYmBDjB",
+          code = "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMGDz2MzMTjZmxMzYAAAAAAAAYegxwAglZwsZmxMzYgBmxmGLLA2mYDDYGAzMzMjZwMDGzYA",
           share = 0.984,
-          agree = 0.942,
+          agree = 0.94,
           n = 787,
         },
         {
@@ -2595,7 +2594,7 @@ S[252] = {
           {
             code = "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMGDz2MzMTz2MGzMjBAAAAAAAg5BGDDAWmBzmZGzMjBGYGbassAYbiNMgZAMzMzMmBzMYMjB",
             share = 0.99,
-            agree = 0.932,
+            agree = 0.933,
             n = 99,
           },
           {
@@ -2615,7 +2614,7 @@ S[252] = {
           {
             code = "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMGDz2MzMTz2MzYmZMAAAAAAAAMPwYYAwyMY2MzYmZMwAzYTjlFAbTshBMDgZmZmxMYmBDjB",
             share = 0.98,
-            agree = 0.94,
+            agree = 0.941,
             n = 98,
           },
           {
@@ -2635,7 +2634,7 @@ S[252] = {
           {
             code = "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMGDz2MzMTz2MzYmZMAAAAAAAAMPwYYAwyMY2MzYmZMwAzYTjlFAbTshBMDgZmZmxMYmBDjB",
             share = 0.99,
-            agree = 0.942,
+            agree = 0.943,
             n = 99,
           },
           {
@@ -2693,9 +2692,9 @@ S[252] = {
         n = 100,
         builds = {
           {
-            code = "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMGDz2MzMTz2MzYmZMAAAAAAAAMPwYYAwyMY2MzYmZMwAzYTjlFAbTshBMDgZmZmxMYmBDjB",
+            code = "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMGDz2MzMTz2MGzMjBAAAAAAAg5BGDDAWmBzmZGzMjBGYGbassAYbiNMgZAMzMzMmBzMYMjB",
             share = 0.98,
-            agree = 0.942,
+            agree = 0.937,
             n = 98,
           },
           {
@@ -2715,7 +2714,7 @@ S[252] = {
           {
             code = "CwPAAAAAAAAAAAAAAAAAAAAAAAYmhZMGDz2YmZa2mZGzMjBAAAAAAAg5BGDDAWmBzmZGzMjBGYGbassAYbiNMgZAMzMzMmBzMYMjB",
             share = 0.99,
-            agree = 0.939,
+            agree = 0.94,
             n = 99,
           },
           {
