@@ -6,6 +6,8 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.38 (2026-12-26)
+
 ### English
 - Fix: using items from the bags (e.g. Ascendant Venomstone) could occasionally be blocked with "MetaCompass has been blocked"
 - Gear list: Shift comparison for rings and trinkets shows the best swap, with a short summary of the other slot below
@@ -14,6 +16,8 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 - Gear list tooltip: the item you wear is marked among the alternatives
 - Fix: with two weapons, each row of the gear list is rated against the weapon in that hand; off-hand damage of two-handers (Fury) counts half
 - Item rating: primary stat now counts slightly more than secondary stats (x1.3) and is not halved above the target
+- Gear list and item comparison reworked
+- Data update (2026-12-26): new stat targets, builds and gear for Raid – Death Knight, Demon Hunter, Warrior
 
 ### Deutsch
 - Fix: Benutzen von Items aus der Tasche (z. B. Aufsteigender Giftstein) konnte gelegentlich mit "MetaCompass wurde blockiert" fehlschlagen
@@ -23,6 +27,8 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 - Tooltip der Ausrüstungsliste: Dein getragenes Item ist bei den Alternativen gekennzeichnet
 - Fix: Bei zwei Waffen wird jede Zeile der Ausrüstungsliste mit der Waffe in dieser Hand verglichen; Zweihänder in der Nebenhand (Furor) zählen beim Waffenschaden halb
 - Item-Bewertung: Der Primärwert zählt jetzt etwas mehr als Sekundärwerte (x1,3) und wird über dem Ziel nicht mehr halbiert
+- Ausrüstungsliste und Item-Vergleich überarbeitet
+- Datenupdate (2026-12-26): neue Zielwerte, Builds und Ausrüstung für Schlachtzug – Dämonenjäger, Krieger, Todesritter
 
 ## v1.37 (2026-12-26)
 
