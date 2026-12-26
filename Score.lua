@@ -5,6 +5,7 @@ local _, ns = ...
 --   Vielseitigkeit) du insgesamt erreichst. Jeder Wert zählt höchstens bis zu seinem Ziel -
 --   was darüber liegt, bringt dich nicht näher.
 --   Item-Prozent = um wie viele Prozentpunkte sich die Zielerreichung durch den Tausch ändert.
+--   Dabei zählt der Primärwert etwas mehr als ein Sekundärwert und auch über dem Ziel voll.
 --   Bei Waffen-Specs kommt der Unterschied im Waffenschaden (DPS) als Schätzwert dazu.
 
 local GetItemStats = (C_Item and C_Item.GetItemStats) or GetItemStats
@@ -196,14 +197,22 @@ end
 
 -- Überschuss über dem Ziel zählt beim Item-Vergleich zur Hälfte: weniger wert, aber nicht wertlos
 local SURPLUS = 0.5
+-- Ein Punkt Primärwert ist etwas mehr wert als ein Punkt Sekundärwert. Richtwert aus üblichen Stat-Gewichten:
+-- im Mittel aller Specs rund das 1,3-fache. Kein abnehmender Ertrag, deshalb keine Halbierung über dem Ziel.
+local PRIMARY_WEIGHT = 1.3
 
--- Wert für den Item-Vergleich: bis zum Ziel voll, darüber zur Hälfte (geteilt durch die Zielsumme)
+-- Wert für den Item-Vergleich: bis zum Ziel voll, darüber zur Hälfte (geteilt durch die Zielsumme).
+-- Nur für Differenzen gedacht; die angezeigte Zielerreichung (Fulfillment) bleibt ungewichtet.
 local function Value(stats, T)
     local got, need = 0, 0
     for k, t in pairs(T) do
         local v = math.max(stats[k] or 0, 0)
         need = need + t
-        got = got + math.min(v, t) + SURPLUS * math.max(0, v - t)
+        if k == "primary" then
+            got = got + PRIMARY_WEIGHT * v
+        else
+            got = got + math.min(v, t) + SURPLUS * math.max(0, v - t)
+        end
     end
     return need > 0 and got / need or 0
 end
@@ -354,11 +363,18 @@ function ns.HasTitansGrip() return TITANS_GRIP[ns.specID] or false end
 ns.STAT_KEYS = KEYS
 
 -- Welche ausgerüsteten Items könnte das neue ersetzen? (mehrere Möglichkeiten -> bester Tausch zählt)
-local function Candidates(equipLoc)
+local function Candidates(equipLoc, link)
     local mhLink = GetInventoryItemLink("player", 16)
     local titan = TITANS_GRIP[curSpec]
     local mh, oh = Equipped(16), Equipped(17)
-    if equipLoc == "INVTYPE_FINGER" then return { Equipped(11), Equipped(12) } end
+    if equipLoc == "INVTYPE_FINGER" then
+        -- denselben Ring schon angelegt (z. B. andere Itemstufe): nur mit diesem vergleichen
+        local id = GetItemInfoInstant(link)
+        for slot = 11, 12 do
+            if GetInventoryItemID("player", slot) == id then return { Equipped(slot) } end
+        end
+        return { Equipped(11), Equipped(12) }
+    end
     if equipLoc == "INVTYPE_TRINKET" then return { Equipped(13), Equipped(14) } end
     if equipLoc == "INVTYPE_2HWEAPON" and not titan then
         if IsTwoHand(mhLink) or mh == EMPTY then return { mh } end
@@ -420,16 +436,76 @@ local function WeaponGain(new, old, offhand)
     return DPS_WEIGHT * (offhand and OFFHAND or 1) * diff / total, diff
 end
 
+-- Zustand eines Tauschs. Gleichstand bei den Zielwerten: ein Effekt (Proc, Benutzen) entscheidet,
+-- ein echter Verlust bleibt rot
+local function Rate(pct, link, old)
+    local state = pct > THRESHOLD and "up" or (pct < -THRESHOLD and "down" or "same")
+    if state ~= "up" and pct >= -EFFECT_MARGIN and not LowerLevel(link, old) and HasEffect(link) then
+        return "up", true
+    end
+    return state
+end
+
+-- bester möglicher Tausch für new = { stats, link }: Gewinn, ersetztes Item, DPS-Änderung, bei Ringen beide Plätze.
+-- slot (16/17) = bei zwei Waffen nur mit dieser Hand vergleichen, sonst zählt die bessere Möglichkeit.
+-- nil = Vergleichsitem noch nicht geladen
+local EITHER_HAND = { INVTYPE_WEAPON = true, INVTYPE_2HWEAPON = true }
+local function BestSwap(new, equipLoc, classID, slot)
+    local link = new.link
+    local before = Value(current, C.T)
+    local best, bestOld, bestDps, alts
+    local cands = Candidates(equipLoc, link)
+    local hand = slot and EITHER_HAND[equipLoc] and #cands == 2 and slot - 15 or nil -- 1 = Haupthand, 2 = Nebenhand
+    for i, old in ipairs(cands) do
+        if not hand or i == hand then
+            if old == false then return nil end
+            local after = {}
+            for _, k in ipairs(KEYS) do after[k] = (current[k] or 0) - old.stats[k] + new.stats[k] end
+            local gain = Value(after, C.T) - before
+            local dps
+            if classID == 2 then
+                local offhand = equipLoc == "INVTYPE_WEAPONOFFHAND" or (EITHER_HAND[equipLoc] and i == 2)
+                local bonus, diff = WeaponGain(new, old, offhand)
+                if bonus then gain, dps = gain + bonus, diff end
+            end
+            if equipLoc == "INVTYPE_FINGER" and old.link then
+                -- beide Ringplätze einzeln merken (Kurzvergleich in der Ausrüstungsliste)
+                local state, effect = Rate(gain * 100, link, old)
+                alts = alts or {}
+                alts[old.link] = { pct = gain * 100, state = state, effect = effect }
+            end
+            if not best or gain > best then best, bestOld, bestDps = gain, old, dps end
+        end
+    end
+    return best, bestOld, bestDps, alts
+end
+
+-- Hergestelltes Item mit frei gewählten Sekundärwerten (stats) statt der Werte aus dem Link bewerten
+function ns.RateCrafted(link, stats, mode, slot)
+    if not link or not stats or not Ensure(mode or ns:GetMode()) then return nil end
+    local _, _, _, equipLoc, _, classID, subclassID = GetItemInfoInstant(link)
+    if not SLOTS[equipLoc] or Unusable(link, equipLoc, classID, subclassID) then return nil end
+    local best, old = BestSwap({ stats = stats, link = link }, equipLoc, classID, slot)
+    if not best then return nil end
+    local res = { pct = best * 100, vs = not old.empty and old.link or nil }
+    res.state, res.effect = Rate(res.pct, link, old)
+    if not old.empty and BreaksSet(old.link, link) then res.setBreak, res.state = true, "down" end
+    return res
+end
+
 --[[ Ergebnis:
   state  = "up" | "down" | "same" | "equipped" | "unusable" | "trinket" (nicht bewertet)
   effect = Werte etwa gleich (bis -EFFECT_MARGIN), aber das Item hat einen Effekt -> zählt als Upgrade
   pct    = Änderung des Werts in Prozentpunkten (bis zum Ziel voll, Überschuss halb)
   setBreak = true, wenn ein 2er-/4er-Set-Bonus verloren ginge
   vs/vs2 = verglichenes Item, delta = Werteänderung, trinket = Schmuck (Effekt nicht bewertet) ]]
-function ns.GetUpgrade(link, mode, specID)
+-- slot (optional) = nur mit der Waffe in diesem Platz (16/17) vergleichen, für die Zeilen der Ausrüstungsliste
+function ns.GetUpgrade(link, mode, specID, slot)
     mode = mode or ns:GetMode()
     if not link or not Ensure(mode, specID) then return nil end
-    local cached = C.results[link]
+    if slot ~= 16 and slot ~= 17 then slot = nil end
+    local key = slot and (link .. "#" .. slot) or link
+    local cached = C.results[key]
     if cached then return cached end
 
     local _, _, _, equipLoc, _, classID, subclassID = GetItemInfoInstant(link)
@@ -452,36 +528,31 @@ function ns.GetUpgrade(link, mode, specID)
     local new = not res.state and ItemValue(link)
     if not res.state and not new then return nil end -- Itemdaten noch nicht geladen
     if new and new.stats.offPrimary and new.stats.primary == 0 then res.state, res.why = "unusable", "primary" end
+    -- dasselbe Item mit gleicher Stufe und gleichen Werten ist schon angelegt (nur Stein/Verzauberung anders):
+    -- "Ausgerüstet" statt Pfeil. Waffen nicht: eine zweite gleiche kann in die Nebenhand.
+    if not res.state and classID ~= 2 then
+        local id = GetItemInfoInstant(link)
+        for _, slot in ipairs(SLOTS[equipLoc]) do
+            local old = GetInventoryItemID("player", slot) == id and Equipped(slot)
+            if old and GetLevel(old.link) == GetLevel(link) then
+                local same = true
+                for _, k in ipairs(KEYS) do if old.stats[k] ~= new.stats[k] then same = false end end
+                if same then res.state = "equipped" end
+            end
+        end
+    end
     if res.state then
-        C.results[link] = res
+        C.results[key] = res
         return res
     end
 
-    -- bester möglicher Tausch
-    local before = Value(current, C.T)
-    local best, bestOld, bestDps
-    for i, old in ipairs(Candidates(equipLoc)) do
-        if old == false then return nil end -- Vergleichsitem noch nicht geladen
-        local after = {}
-        for _, k in ipairs(KEYS) do after[k] = (current[k] or 0) - old.stats[k] + new.stats[k] end
-        local gain = Value(after, C.T) - before
-        local dps
-        if classID == 2 then
-            local offhand = equipLoc == "INVTYPE_WEAPONOFFHAND" or (equipLoc == "INVTYPE_WEAPON" and i == 2)
-            local bonus, diff = WeaponGain(new, old, offhand)
-            if bonus then gain, dps = gain + bonus, diff end
-        end
-        if not best or gain > best then best, bestOld, bestDps = gain, old, dps end
-    end
+    local best, bestOld, bestDps, alts = BestSwap(new, equipLoc, classID, slot)
     if not best then return nil end
 
     res.pct = best * 100
     res.dps = bestDps
-    res.state = res.pct > THRESHOLD and "up" or (res.pct < -THRESHOLD and "down" or "same")
-    -- Gleichstand bei den Zielwerten: ein Effekt (Proc, Benutzen) entscheidet, ein echter Verlust bleibt rot
-    if res.state ~= "up" and res.pct >= -EFFECT_MARGIN and not LowerLevel(link, bestOld) and HasEffect(link) then
-        res.state, res.effect = "up", true
-    end
+    res.alts = alts
+    res.state, res.effect = Rate(res.pct, link, bestOld)
     -- Set-Bonus ginge verloren: kein Upgrade, egal was die Werte sagen
     if not bestOld.empty and BreaksSet(bestOld.link, link) then
         res.setBreak = true
@@ -492,6 +563,6 @@ function ns.GetUpgrade(link, mode, specID)
         res.delta = {}
         for _, k in ipairs(KEYS) do res.delta[k] = new.stats[k] - bestOld.stats[k] end
     end
-    C.results[link] = res
+    C.results[key] = res
     return res
 end

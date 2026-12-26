@@ -277,17 +277,18 @@ local function CreateUI()
             end
             Search(self.entry.id)
         end)
-        f:SetScript("OnEnter", function(self)
+        f.tip = function(self)
             local e = self.entry
             if not e then return end
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            if e.link then GameTooltip:SetHyperlink(e.link) else GameTooltip:SetItemByID(e.id) end
-            GameTooltip:AddLine(" ")
-            for _, w in ipairs(e.why) do GameTooltip:AddLine(w, 1, 0.82, 0.2, true) end
-            GameTooltip:AddLine(L.SHOP_CLICK, 0.26, 0.99, 0.01)
-            GameTooltip:Show()
-        end)
-        f:SetScript("OnLeave", GameTooltip_Hide)
+            ns.tip:SetOwner(self, "ANCHOR_RIGHT")
+            if e.link then ns.tip:SetHyperlink(e.link) else ns.tip:SetItemByID(e.id) end
+            ns.tip:AddLine(" ")
+            for _, w in ipairs(e.why) do ns.tip:AddLine(w, 1, 0.82, 0.2, true) end
+            ns.tip:AddLine(L.SHOP_CLICK, 0.26, 0.99, 0.01)
+            ns.tip:Show()
+        end
+        f:SetScript("OnEnter", f.tip)
+        f:SetScript("OnLeave", ns.HideTip)
         rows[i] = f
     end
 

@@ -22,15 +22,17 @@ local function Short(res)
     return GREY .. "–|r"
 end
 
+ns.ShortRating = Short
+
 function ns.UnusableText(res)
     if res.why == "armor" and res.armorName then return L.WRONG_ARMOR:format(res.armorName) end
     return L["WHY_" .. (res.why or ""):upper()] or L.NOT_USABLE
 end
 
-local function SpecLine(tooltip, specID, link)
+local function SpecLine(tooltip, specID, link, slot)
     local info = ns.classSpecs[specID]
-    local mplus = ns.GetUpgrade(link, "mplus", specID)
-    local raid = ns.GetUpgrade(link, "raid", specID)
+    local mplus = ns.GetUpgrade(link, "mplus", specID, slot)
+    local raid = ns.GetUpgrade(link, "raid", specID, slot)
     local left = "  " .. (info and info.icon and ("|T" .. info.icon .. ":14:14|t ") or "") .. WHITE .. (info and info.name or "") .. "|r"
     if not mplus and not raid then
         -- angehakter Spec ohne Daten: sichtbar machen statt stillschweigend weglassen
@@ -53,6 +55,19 @@ local function SpecLine(tooltip, specID, link)
     return any
 end
 
+-- Werteänderung in einer Zeile: "+228 Krit  -212 Tempo"
+local function DeltaText(delta)
+    local parts = {}
+    if delta.primary ~= 0 then
+        parts[#parts + 1] = (delta.primary > 0 and GREEN or RED) .. ("%+d %s"):format(delta.primary, L.PRIMARY) .. "|r"
+    end
+    for _, k in ipairs(ns.SEC) do
+        local d = math.floor(delta[k] + 0.5)
+        if d ~= 0 then parts[#parts + 1] = (d > 0 and GREEN or RED) .. ("%+d %s"):format(d, L[NAMES[k]]) .. "|r" end
+    end
+    return #parts > 0 and table.concat(parts, "  ") or nil
+end
+
 local function Details(tooltip, res)
     if not res.vs then return end
     if not IsShiftKeyDown() then
@@ -61,15 +76,26 @@ local function Details(tooltip, res)
     end
     local vs = res.vs .. (res.vs2 and (" + " .. res.vs2) or "") .. (res.vsScaled and " (½)" or "")
     tooltip:AddLine("  " .. GREY .. L.VERSUS .. "|r " .. vs, 1, 1, 1, true)
-    local parts = {}
-    if res.delta.primary ~= 0 then
-        parts[#parts + 1] = (res.delta.primary > 0 and GREEN or RED) .. ("%+d %s"):format(res.delta.primary, L.PRIMARY) .. "|r"
+    local text = DeltaText(res.delta)
+    if text then tooltip:AddLine("  " .. text, 1, 1, 1, true) end
+end
+
+-- Kurzer Vergleich für den zweiten Ring-/Schmuckplatz: Bewertung (nur Ringe) und Werteänderung
+function ns.AddShortCompare(tooltip, link, worn)
+    local function rate(mode)
+        local res = ns.GetUpgrade(link, mode)
+        return res and res.alts and res.alts[worn]
     end
-    for _, k in ipairs(ns.SEC) do
-        local d = math.floor(res.delta[k] + 0.5)
-        if d ~= 0 then parts[#parts + 1] = (d > 0 and GREEN or RED) .. ("%+d %s"):format(d, L[NAMES[k]]) .. "|r" end
+    local mplus, raid = rate("mplus"), rate("raid")
+    if mplus or raid then
+        tooltip:AddLine(GREY .. L.MPLUS .. "|r " .. Short(mplus) .. "    " .. GREY .. L.RAID .. "|r " .. Short(raid))
     end
-    if #parts > 0 then tooltip:AddLine("  " .. table.concat(parts, "  "), 1, 1, 1, true) end
+    local new, old = ns.ItemStatsFor(link), ns.ItemStatsFor(worn)
+    if not (new and old) then return end
+    local delta = {}
+    for _, k in ipairs(ns.STAT_KEYS) do delta[k] = (new[k] or 0) - (old[k] or 0) end
+    local text = DeltaText(delta)
+    if text then tooltip:AddLine(text, 1, 1, 1) end
 end
 
 -- Meta-Item: wie viele der Top-Spieler (aktiver Spec) dieses Item tragen -> Text oder nil
@@ -128,7 +154,7 @@ end
 
 local function OnItemTooltip(tooltip)
     if not ns.db or not ns.db.tooltip or not ns.specID then return end
-    if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end -- keine Vergleichs-Tooltips
+    if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip and tooltip ~= ns.tip then return end -- keine Vergleichs-Tooltips
     local _, link = TooltipUtil.GetDisplayedItem(tooltip)
     if not link then return end
     local equipLoc = select(4, C_Item.GetItemInfoInstant(link))
@@ -170,7 +196,7 @@ local function OnItemTooltip(tooltip)
                 wrote = true
             end
         end
-        local res = wrote and SpecLine(tooltip, id, link)
+        local res = wrote and SpecLine(tooltip, id, link, tooltip == ns.tip and ns.tipSlot or nil)
         if i == 1 then first = res end
     end
     if not wrote then
@@ -189,12 +215,9 @@ if TooltipDataProcessor and Enum.TooltipDataType then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnItemTooltip)
 end
 
--- Tooltip bei Shift neu aufbauen, damit die Details sofort erscheinen
+-- Eigenen Tooltip bei Shift/Strg/Alt neu aufbauen, damit Details und Vergleich sofort erscheinen.
+-- GameTooltip:RefreshData() hier nie aufrufen (Taint, blockiert das Benutzen von Items): Taschen, Charakterfenster
+-- und Händler bauen ihren Tooltip ohnehin laufend selbst neu auf.
 local f = CreateFrame("Frame")
 f:RegisterEvent("MODIFIER_STATE_CHANGED")
-f:SetScript("OnEvent", function(_, key)
-    if (key == "LSHIFT" or key == "RSHIFT") and GameTooltip:IsShown() and GameTooltip.RefreshData then
-        local _, link = TooltipUtil.GetDisplayedItem(GameTooltip)
-        if link then GameTooltip:RefreshData() end
-    end
-end)
+f:SetScript("OnEvent", function() ns.RefreshTip() end)

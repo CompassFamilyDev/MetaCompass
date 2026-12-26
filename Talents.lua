@@ -342,11 +342,11 @@ local ClassColor, FlatButton = ns.ClassColor, ns.FlatButton
 
 local function Tooltip(btn, text)
     btn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(text, 1, 1, 1, 1, true)
-        GameTooltip:Show()
+        ns.tip:SetOwner(self, "ANCHOR_TOP")
+        ns.tip:SetText(text, 1, 1, 1, 1, true)
+        ns.tip:Show()
     end)
-    btn:SetScript("OnLeave", GameTooltip_Hide)
+    btn:SetScript("OnLeave", ns.HideTip)
 end
 
 local function Position()

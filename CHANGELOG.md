@@ -6,6 +6,24 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+### English
+- Fix: using items from the bags (e.g. Ascendant Venomstone) could occasionally be blocked with "MetaCompass has been blocked"
+- Gear list: Shift comparison for rings and trinkets shows the best swap, with a short summary of the other slot below
+- Items you already wear are shown as "Equipped" instead of an upgrade arrow; enchants are checked per ring, and the hint names the worn item it refers to
+- Gear list: a check mark in brackets means your own item fits your stat targets better, "=" means about equal; crafted items are rated with the recommended stats, trinkets by popularity among top players
+- Gear list tooltip: the item you wear is marked among the alternatives
+- Fix: with two weapons, each row of the gear list is rated against the weapon in that hand; off-hand damage of two-handers (Fury) counts half
+- Item rating: primary stat now counts slightly more than secondary stats (x1.3) and is not halved above the target
+
+### Deutsch
+- Fix: Benutzen von Items aus der Tasche (z. B. Aufsteigender Giftstein) konnte gelegentlich mit "MetaCompass wurde blockiert" fehlschlagen
+- Ausrüstungsliste: Shift-Vergleich bei Ringen und Schmuckstücken zeigt den besten Tausch und darunter in Kurzform den anderen Platz
+- Bereits getragene Items zeigen "Ausgerüstet" statt eines Upgrade-Pfeils; Verzauberungen werden je Ring geprüft, und der Hinweis nennt das getragene Item, das gemeint ist
+- Ausrüstungsliste: Haken in Klammern = dein eigenes Item passt besser zu deinen Zielwerten, "=" = fast gleich gut; hergestellte Items zählen mit den empfohlenen Werten, Schmuckstücke nach Beliebtheit bei den Top-Spielern
+- Tooltip der Ausrüstungsliste: Dein getragenes Item ist bei den Alternativen gekennzeichnet
+- Fix: Bei zwei Waffen wird jede Zeile der Ausrüstungsliste mit der Waffe in dieser Hand verglichen; Zweihänder in der Nebenhand (Furor) zählen beim Waffenschaden halb
+- Item-Bewertung: Der Primärwert zählt jetzt etwas mehr als Sekundärwerte (x1,3) und wird über dem Ziel nicht mehr halbiert
+
 ## v1.37 (2026-12-26)
 
 ### English

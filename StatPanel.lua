@@ -12,6 +12,9 @@ local ROWS = { "primary", "crit", "haste", "mastery", "vers" }
 local W = 280
 local GREEN, ORANGE, GREY = "|cff42fd02", "|cffffb340", "|cffa0a0a0"
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t"
+-- nicht getragen, aber deins ist nach Zielwerten besser: (Haken) - fast gleich: =
+local OWN_BETTER = "|cffa0a0a0(|r|TInterface\\RaidFrame\\ReadyCheck-Ready:11:11|t|cffa0a0a0)|r"
+local OWN_SAME = "|cffa0a0a0=|r"
 local WARN = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t"
 -- Item vorhanden, aber auf niedrigerer Schwierigkeit/niedrigerem Pfad als bei den Top-Spielern: gelber Haken
 -- (eigenes Symbol: Einfärben des grünen Hakens bleibt grün, weil die Farbe nur multipliziert wird)
@@ -330,12 +333,12 @@ local function Build()
     panel.simc:SetPoint("RIGHT", panel.mplus, "LEFT", -4, 0)
     panel.simc:SetScript("OnClick", function() ns.ShowSimc() end)
     panel.simc:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText("SimulationCraft", 1, 1, 1)
-        GameTooltip:AddLine(L.SIMC_TIP, nil, nil, nil, true)
-        GameTooltip:Show()
+        ns.tip:SetOwner(self, "ANCHOR_BOTTOM")
+        ns.tip:SetText("SimulationCraft", 1, 1, 1)
+        ns.tip:AddLine(L.SIMC_TIP, nil, nil, nil, true)
+        ns.tip:Show()
     end)
-    panel.simc:SetScript("OnLeave", GameTooltip_Hide)
+    panel.simc:SetScript("OnLeave", ns.HideTip)
 
     -- Reiter "Zielwerte"
     panel.stats = CreateFrame("Frame", nil, panel)
@@ -372,7 +375,7 @@ local function Build()
         row.cur:SetPoint("TOPRIGHT", panel.stats, "TOPLEFT", 160, y + 4)
         row.tgt = panel.stats:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         row.tgt:SetPoint("TOPRIGHT", panel.stats, "TOPLEFT", W - 10, y + 4)
-        row:SetScript("OnLeave", GameTooltip_Hide)
+        row:SetScript("OnLeave", ns.HideTip)
         rows[k] = row
     end
 
@@ -403,25 +406,18 @@ local function Build()
         f.share:SetJustifyH("RIGHT")
         f.mark = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         f.mark:SetPoint("RIGHT", f.share, "LEFT", -2, 0)
-        f.mark:SetWidth(34)
+        f.mark:SetWidth(40)
         f.mark:SetJustifyH("RIGHT")
         f.name = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         f.name:SetPoint("LEFT", f.icon, "RIGHT", 5, 0)
         f.name:SetPoint("RIGHT", f.mark, "LEFT", -4, 0)
         f.name:SetJustifyH("LEFT")
         f.name:SetWordWrap(false)
-        -- Shift (Vergleich) live wie bei Blizzard: drücken = Vergleich an, loslassen = aus
-        f:SetScript("OnEvent", function(self, event)
-            if event == "MODIFIER_STATE_CHANGED" and GameTooltip:IsOwned(self) and self.tip then self.tip(self) end
-        end)
+        -- Shift (Vergleich) live: Tooltip.lua ruft self.tip bei jedem Drücken/Loslassen neu auf
         f:SetScript("OnEnter", function(self)
-            self:RegisterEvent("MODIFIER_STATE_CHANGED")
             if self.tip then self.tip(self) end
         end)
-        f:SetScript("OnLeave", function(self)
-            self:UnregisterEvent("MODIFIER_STATE_CHANGED")
-            GameTooltip_Hide()
-        end)
+        f:SetScript("OnLeave", ns.HideTip)
         return f
     end
     for i = 1, 18 do gearRows[i] = row(i) end
@@ -472,12 +468,12 @@ local function BuildToggle()
         ns:Fire("CONFIG_CHANGED")
     end)
     toggle:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText("MetaCompass", 1, 1, 1)
-        GameTooltip:AddLine(L.TOGGLE_TIP, nil, nil, nil, true)
-        GameTooltip:Show()
+        ns.tip:SetOwner(self, "ANCHOR_BOTTOM")
+        ns.tip:SetText("MetaCompass", 1, 1, 1)
+        ns.tip:AddLine(L.TOGGLE_TIP, nil, nil, nil, true)
+        ns.tip:Show()
     end)
-    toggle:SetScript("OnLeave", GameTooltip_Hide)
+    toggle:SetScript("OnLeave", ns.HideTip)
 end
 
 -- Reiter "Zielwerte" füllen -----------------------------------------------------------------------
@@ -506,14 +502,14 @@ local function UpdateStats(data)
             row.bar:SetWidth(math.max(1, (W - 20) * math.min(frac, 1)))
             row.bar:SetColorTexture(r, g, b, 0.9)
             row:SetScript("OnEnter", function(self)
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetText(L[NAMES[k]], 1, 1, 1)
-                GameTooltip:AddDoubleLine(L.CURRENT, Fmt(cur[k]), nil, nil, nil, r, g, b)
-                GameTooltip:AddDoubleLine(L.TARGET, Fmt(target), nil, nil, nil, 1, 1, 1)
+                ns.tip:SetOwner(self, "ANCHOR_RIGHT")
+                ns.tip:SetText(L[NAMES[k]], 1, 1, 1)
+                ns.tip:AddDoubleLine(L.CURRENT, Fmt(cur[k]), nil, nil, nil, r, g, b)
+                ns.tip:AddDoubleLine(L.TARGET, Fmt(target), nil, nil, nil, 1, 1, 1)
                 local diff = math.floor(cur[k] - target + 0.5)
-                GameTooltip:AddDoubleLine(L.DIFFERENCE, (diff >= 0 and "+" or "") .. BreakUpLargeNumbers(diff),
+                ns.tip:AddDoubleLine(L.DIFFERENCE, (diff >= 0 and "+" or "") .. BreakUpLargeNumbers(diff),
                     nil, nil, nil, r, g, b)
-                GameTooltip:Show()
+                ns.tip:Show()
             end)
         end
     end
@@ -530,7 +526,7 @@ local function UpdateStats(data)
 end
 
 -- Reiter "Ausrüstung" füllen ------------------------------------------------------------------------
-local function EnchantState(group, slots, ench)
+local function EnchantState(slots, ench)
     if not ench then return nil end
     local bad = false
     for _, slot in ipairs(slots) do
@@ -541,6 +537,54 @@ local function EnchantState(group, slots, ench)
         end
     end
     return bad
+end
+
+-- Hinweis zur Verzauberung. Steckt im Platz ein anderes Item als das der Zeile, wird es beim Namen genannt -
+-- sonst wirkt es, als wäre das angezeigte (nicht getragene) Item gemeint. Leerer Platz: kein Hinweis.
+local function EnchantText(slot, itemID, bad)
+    local link = GetInventoryItemLink("player", slot)
+    if not link then return nil end
+    if GetInventoryItemID("player", slot) == itemID then
+        return bad and L.ENCHANT_DIFFERS or L.ENCHANT_OK, not bad
+    end
+    -- der Link bringt seine eigene Farbe mit und beendet unsere: am Ende der Zeile stört das nicht
+    if bad then return L.SHOP_ENCHANT_FOR:format(link), false end
+    return L.ENCHANT_OK .. " " .. link, true
+end
+
+-- Nicht getragenes Listen-Item: ist deins nach den Zielwerten schon besser ("better") oder fast gleich ("same")?
+-- nil = Verbesserung oder nicht vergleichbar. Bricht der Tausch einen Set-Bonus, ist deins besser.
+-- Hergestellte Items mit wählbaren Werten zählen mit den empfohlenen Werten, nicht mit denen aus dem Link.
+local NEAR = 0.2 -- Prozentpunkte
+local function OwnItem(r, group, slot)
+    if not r.link or group == "TRINKET" then return nil end
+    local res
+    if r.it.m then
+        res = r.craftSt and ns.RateCrafted(r.link, r.craftSt, ns:GetMode(), slot)
+    else
+        res = ns.GetUpgrade(r.link, ns:GetMode(), nil, slot)
+    end
+    if not res or not res.pct then return nil end
+    if not res.vs then return nil, res end
+    if res.setBreak then return "better", res end
+    if res.effect then return nil, res end
+    if math.abs(res.pct) <= NEAR then return "same", res end
+    return res.pct < 0 and "better" or nil, res
+end
+
+-- Schmuckstücke: der Effekt entscheidet, Werte sagen nichts aus. Einziger Maßstab in den Daten ist, wie viele
+-- Top-Spieler sie tragen. "same" = deins ist fast so beliebt und hat mindestens dieselbe Itemstufe.
+local POPULAR = 0.1 -- höchstens 10 Prozentpunkte weniger
+local function OwnTrinket(r, list, slots, keep)
+    if not r.link then return nil end
+    local slot = ns.CompareSlot(r.link, slots, keep)
+    local id = slot and GetInventoryItemID("player", slot)
+    if not id or keep[id] then return nil end
+    local worn = { link = GetInventoryItemLink("player", slot) }
+    for _, o in ipairs(list or {}) do if o.id == id then worn.s = o.s end end
+    local own, new = C_Item.GetDetailedItemLevelInfo(worn.link), C_Item.GetDetailedItemLevelInfo(r.link)
+    local same = worn.s and own and new and own >= new and r.it.s - worn.s <= POPULAR + 1e-6
+    return same and "same" or nil, worn
 end
 
 -- Meta-Set -------------------------------------------------------------------------------------------
@@ -642,20 +686,21 @@ local function Plan(gear, mode)
             for _, k in ipairs(ns.SEC) do if (e.st[k] or 0) > 0 then amounts[#amounts + 1] = e.st[k] end end
             table.sort(amounts, function(a, b) return a > b end)
             if #amounts == 2 then
-                local orig, bestV, bestPair = e.st, -1, nil
+                local orig, bestV, bestPair, bestSt = e.st, -math.huge, nil, nil
                 for _, x in ipairs(ns.SEC) do
                     for _, y in ipairs(ns.SEC) do
                         if x ~= y then
                             local st = { primary = orig.primary, crit = 0, haste = 0, mastery = 0, vers = 0 }
                             st[x], st[y] = amounts[1], amounts[2]
+                            st.dps = orig.dps
                             pick[pi] = { it = e.it, st = st, set = e.set, twoHand = e.twoHand, props = e.props }
                             local v = Eval()
-                            if v > bestV then bestV, bestPair = v, { x, y } end
+                            if v > bestV then bestV, bestPair, bestSt = v, { x, y }, st end
                         end
                     end
                 end
                 pick[pi] = e
-                e.craftStats = bestPair
+                e.craftStats, e.craftSt = bestPair, bestSt
             end
         end
     end
@@ -720,7 +765,6 @@ local function UpdateGear(data)
         local list = gear[group]
         local ench = enchants[group]
         local emb = embs[group]
-        local enchBad = EnchantState(group, slots, ench)
         -- Schmuck: nach Trageanteil (Effekt entscheidet), sonst aus dem Meta-Set für dich
         local chosen = {}
         if group == "TRINKET" then
@@ -750,9 +794,14 @@ local function UpdateGear(data)
             for _, c in pairs(chosen) do if c.it == it then taken = true end end
             if not taken then rest[#rest + 1] = it end
         end
+        -- Verzauberung je Zeile prüfen, nicht beide Ringe zusammen
+        local ids = {}
+        for n = 1, count do ids[n] = chosen[n] and chosen[n].it.id or false end
+        local rowSlots = ns.RowSlots(ids, slots)
         for n = 1, count do
             local r = chosen[n]
             if r then
+                local enchBad = EnchantState({ rowSlots[n] }, ench)
                 local it, link = r.it, r.link
                 i = i + 1
                 local f = gearRows[i]
@@ -771,63 +820,89 @@ local function UpdateGear(data)
                     low = not SameTier(worn.props, r.props)
                 end
                 local mark = worn and (low and CheckLow() or CHECK) or ""
+                local own, ownRes, ownTrinket
+                if not worn and group == "TRINKET" then
+                    local keep = {}
+                    for k = 1, count do if chosen[k] then keep[chosen[k].it.id] = true end end
+                    own, ownTrinket = OwnTrinket(r, list, slots, keep)
+                elseif not worn then
+                    own, ownRes = OwnItem(r, group, rowSlots[n])
+                end
+                if own == "better" then mark = OWN_BETTER elseif own == "same" then mark = OWN_SAME end
                 ns.lastMeta[slots[n] or slots[1]] = { link = link or ("item:" .. it.id), p = r.props } -- für /mco tier
-                if n == 1 and enchBad then mark = WARN .. mark end
+                if enchBad then mark = WARN .. mark end
                 f.mark:SetText(mark)
                 f.tip = function(self)
-                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    if link then GameTooltip:SetHyperlink(link) else GameTooltip:SetItemByID(it.id) end
-                    GameTooltip:AddLine(" ")
-                    GameTooltip:AddLine(L.WORN_BY:format(Pct(it.s), ns.TopN()), 0.26, 0.99, 0.01)
+                    ns.tip:SetOwner(self, "ANCHOR_RIGHT")
+                    ns.tipSlot = rowSlots[n] -- Bewertung für genau diesen Platz (zwei Waffen), siehe OnItemTooltip
+                    if link then ns.tip:SetHyperlink(link) else ns.tip:SetItemByID(it.id) end
+                    ns.tipSlot = nil
+                    ns.tip:AddLine(" ")
+                    ns.tip:AddLine(L.WORN_BY:format(Pct(it.s), ns.TopN()), 0.26, 0.99, 0.01)
+                    if ownTrinket then
+                        -- Trageanteil deines Schmuckstücks: steht unten bei den Alternativen
+                        if own then ns.tip:AddLine(GREY .. L.OWN_POPULAR .. "|r", 1, 1, 1, true) end
+                    elseif own == "same" then
+                        ns.tip:AddLine(GREY .. L.OWN_SAME .. "|r", 1, 1, 1, true)
+                    elseif own == "better" then
+                        ns.tip:AddLine((ownRes.setBreak and (ORANGE .. L.SET_BREAK) or (GREEN .. L.OWN_BETTER)) .. "|r", 1, 1, 1, true)
+                    end
                     if low then
-                        GameTooltip:AddLine(ORANGE .. L.ITEM_LEVEL_LOW:format(worn.props.ascend or worn.props.track or worn.props.diff or worn.lvl,
+                        ns.tip:AddLine(ORANGE .. L.ITEM_LEVEL_LOW:format(worn.props.ascend or worn.props.track or worn.props.diff or worn.lvl,
                             r.props.ascend or r.props.track or r.props.diff or lvl) .. "|r", 1, 1, 1, true)
                     end
                     if r.craftStats then
-                        GameTooltip:AddLine(L.CRAFT_WITH:format(L[STATNAME[r.craftStats[1]]], L[STATNAME[r.craftStats[2]]]),
-                            1, 0.82, 0.2, true)
+                        -- mit der Bewertung für genau diese Werte (die Zeile oben gilt für die Werte des Links)
+                        ns.tip:AddLine(L.CRAFT_WITH:format(L[STATNAME[r.craftStats[1]]], L[STATNAME[r.craftStats[2]]])
+                            .. (ownRes and ("   " .. ns.ShortRating(ownRes)) or ""), 1, 0.82, 0.2, true)
                     end
                     -- Alternativen: die übrigen Meta-Items dieses Platzes
                     if rest[1] then
-                        GameTooltip:AddLine(L.ALTERNATIVES, 1, 1, 1)
+                        ns.tip:AddLine(L.ALTERNATIVES, 1, 1, 1)
                         for _, o in ipairs(rest) do
                             local olink = MetaLink(o)
                             local emb = ItemProps(olink or ("item:" .. o.id)).emb
                             local txt = (emb and plan and plan.nEmb >= 2 and group ~= "TRINKET")
                                 and (GREY .. (C_Item.GetItemInfo(o.id) or "…") .. " (" .. L.EMB_SHORT .. ")|r")
                                 or ItemText(o.id)
-                            GameTooltip:AddDoubleLine("  " .. txt, Pct(o.s))
+                            if equipped[o.id] then txt = txt .. " " .. GREY .. "(" .. L.EQUIPPED .. ")|r" end
+                            ns.tip:AddDoubleLine("  " .. txt, Pct(o.s))
                             local osrc = SourceText(o.id, olink, IsCrafted(o, ItemProps(olink or ("item:" .. o.id))))
-                            if osrc then GameTooltip:AddLine("      " .. osrc, 0.6, 0.6, 0.6) end
+                            if osrc then ns.tip:AddLine("      " .. osrc, 0.6, 0.6, 0.6) end
                         end
                     end
                     -- Verzierungen der Top-Spieler an diesem Platz (Name aus dem Spiel = Deutsch)
                     if emb and emb[1] and r.props.emb then -- nur, wenn die Liste hier ein verziertes Item hat
-                        GameTooltip:AddLine(" ")
-                        GameTooltip:AddLine(L.EMBELLISH, 1, 1, 1)
+                        ns.tip:AddLine(" ")
+                        ns.tip:AddLine(L.EMBELLISH, 1, 1, 1)
                         for _, e in ipairs(emb) do
                             local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(e.id)) or ("#" .. e.id)
-                            GameTooltip:AddDoubleLine("  " .. name, Pct(e.s))
+                            ns.tip:AddDoubleLine("  " .. name, Pct(e.s))
                         end
                     end
                     if ench then
                         local name = EnchantName(ench, it.id)
-                        GameTooltip:AddLine(" ")
-                        GameTooltip:AddDoubleLine(L.META_ENCHANT .. " " .. name, Pct(ench.s), 1, 1, 1)
-                        GameTooltip:AddLine(enchBad and (ORANGE .. L.ENCHANT_DIFFERS .. "|r") or (GREEN .. L.ENCHANT_OK .. "|r"))
+                        ns.tip:AddLine(" ")
+                        ns.tip:AddDoubleLine(L.META_ENCHANT .. " " .. name, Pct(ench.s), 1, 1, 1)
+                        local text, ok = EnchantText(rowSlots[n], it.id, enchBad)
+                        if text then ns.tip:AddLine((ok and GREEN or ORANGE) .. text .. "|r") end
                     end
                     -- Herkunft des Items unten im Tooltip
                     local src = SourceText(it.id, link, IsCrafted(it, r.props))
                     if src then
-                        GameTooltip:AddLine(" ")
-                        GameTooltip:AddDoubleLine(L.SRC_LABEL, src, 1, 1, 1, 1, 0.82, 0.2)
+                        ns.tip:AddLine(" ")
+                        ns.tip:AddDoubleLine(L.SRC_LABEL, src, 1, 1, 1, 1, 0.82, 0.2)
                     end
-                    GameTooltip:Show()
+                    ns.tip:Show()
                     -- Vergleich mit dem getragenen Item nur, solange Shift gedrückt ist
-                    if link and IsModifiedClick("COMPAREITEMS") and GameTooltip_ShowCompareItem then
-                        GameTooltip_ShowCompareItem(GameTooltip)
-                    elseif GameTooltip_HideShoppingTooltips then
-                        GameTooltip_HideShoppingTooltips(GameTooltip)
+                    if link and IsModifiedClick("COMPAREITEMS") then
+                        -- groß das Item, mit dem auch die Bewertung vergleicht, darunter kurz der andere Platz
+                        local keep = {}
+                        for k = 1, count do if chosen[k] then keep[chosen[k].it.id] = true end end
+                        local slot = ns.CompareSlot(link, slots, keep)
+                        ns.ShowCompare(link, slot, ns.OtherSlot(link, slots, slot, keep))
+                    else
+                        ns.HideCompare()
                     end
                 end
                 f:Show()
@@ -850,7 +925,7 @@ local function UpdateGear(data)
             b.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             b.txt = b:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
             b.txt:SetPoint("LEFT", b, "RIGHT", 3, 0)
-            b:SetScript("OnLeave", GameTooltip_Hide)
+            b:SetScript("OnLeave", ns.HideTip)
             panel.gems.icons[n] = b
         end
         b:ClearAllPoints()
@@ -858,10 +933,10 @@ local function UpdateGear(data)
         b.tex:SetTexture(C_Item.GetItemIconByID(gem.id))
         b.txt:SetText(Pct(gem.s))
         b:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetItemByID(gem.id)
-            GameTooltip:AddLine(L.WORN_BY:format(Pct(gem.s), ns.TopN()), 0.26, 0.99, 0.01)
-            GameTooltip:Show()
+            ns.tip:SetOwner(self, "ANCHOR_RIGHT")
+            ns.tip:SetItemByID(gem.id)
+            ns.tip:AddLine(L.WORN_BY:format(Pct(gem.s), ns.TopN()), 0.26, 0.99, 0.01)
+            ns.tip:Show()
         end)
         b:Show()
         x = x + 18 + 3 + b.txt:GetStringWidth() + 10
