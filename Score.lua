@@ -11,6 +11,7 @@ local _, ns = ...
 local GetItemStats = (C_Item and C_Item.GetItemStats) or GetItemStats
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+local GetLevel = (C_Item and C_Item.GetDetailedItemLevelInfo) or GetDetailedItemLevelInfo
 
 local SEC = { "crit", "haste", "mastery", "vers" }
 ns.SEC = SEC
@@ -285,10 +286,9 @@ local function ItemValue(link)
     return v
 end
 
-local function Scaled(v, f)
-    local s = { stats = {}, link = v.link, scaled = f }
-    for _, k in ipairs(KEYS) do s.stats[k] = v.stats[k] * f end
-    return s
+-- Angelegter Zweihänder, gegen den ein Einzelteil antritt: dafür wird ein Partner aus den Taschen gesucht
+local function NeedsPartner(v)
+    return { stats = v.stats, link = v.link, needsPartner = true }
 end
 
 local function Sum(a, b)
@@ -309,6 +309,12 @@ end
 
 local function IsTwoHand(link)
     return link and select(4, GetItemInfoInstant(link)) == "INVTYPE_2HWEAPON"
+end
+
+-- Zauberstäbe belegen die Haupthand, haben aber denselben equipLoc wie Gewehre und Armbrüste
+local function IsWand(link)
+    local _, _, _, _, _, classID, subclassID = GetItemInfoInstant(link)
+    return classID == 2 and subclassID == 19
 end
 
 -- nil = nutzbar, sonst Grund: "armor" (falscher Rüstungstyp), "weapon", "shield", "level"
@@ -381,20 +387,87 @@ local function Candidates(equipLoc, link)
         return { mh and oh and Sum(mh ~= EMPTY and mh or nil, oh ~= EMPTY and oh or nil) or nil }
     end
     if equipLoc == "INVTYPE_WEAPON" or equipLoc == "INVTYPE_2HWEAPON" then
-        if IsTwoHand(mhLink) and not titan then return { mh and Scaled(mh, 0.5) } end
+        if IsTwoHand(mhLink) and not titan then return { mh and NeedsPartner(mh) } end
         if CanDualWield() then return { mh, oh } end
         return { mh }
     end
     if equipLoc == "INVTYPE_WEAPONOFFHAND" or equipLoc == "INVTYPE_HOLDABLE" or equipLoc == "INVTYPE_SHIELD" then
-        if oh == EMPTY and IsTwoHand(mhLink) then return { mh and Scaled(mh, 0.5) } end
+        if oh == EMPTY and IsTwoHand(mhLink) then return { mh and NeedsPartner(mh) } end
         return { oh }
     end
-    if equipLoc == "INVTYPE_WEAPONMAINHAND" and IsTwoHand(mhLink) then return { mh and Scaled(mh, 0.5) } end
+    if (equipLoc == "INVTYPE_WEAPONMAINHAND" or IsWand(link)) and IsTwoHand(mhLink) then return { mh and NeedsPartner(mh) } end
     if equipLoc == "INVTYPE_WEAPONMAINHAND" or equipLoc == "INVTYPE_RANGED" or equipLoc == "INVTYPE_RANGEDRIGHT" then
         return { mh }
     end
     return { Equipped(SLOTS[equipLoc][1]) }
 end
+
+-- Zweihänder angelegt, neues Teil ist einhändig: passende Partner aus den Taschen ----------------------------
+local MH_LOC = { INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true }
+local OH_LOC = { INVTYPE_WEAPON = true, INVTYPE_WEAPONOFFHAND = true, INVTYPE_HOLDABLE = true, INVTYPE_SHIELD = true }
+local DUAL_ONLY = { INVTYPE_WEAPON = true, INVTYPE_WEAPONOFFHAND = true } -- in der Nebenhand nur mit Beidhändigkeit
+
+local bagWeapons -- Waffen und Nebenhand-Items in den Taschen, nil = neu einlesen
+local function BagWeapons()
+    if bagWeapons then return bagWeapons end
+    bagWeapons = {}
+    for bag = 0, NUM_BAG_SLOTS or 4 do
+        for i = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+            local link = C_Container.GetContainerItemLink(bag, i)
+            if link then
+                local _, _, _, equipLoc, _, classID, subclassID = GetItemInfoInstant(link)
+                if MH_LOC[equipLoc] or OH_LOC[equipLoc] or IsWand(link) then
+                    bagWeapons[#bagWeapons + 1] =
+                        { link = link, equipLoc = equipLoc, classID = classID, subclassID = subclassID }
+                end
+            end
+        end
+    end
+    return bagWeapons
+end
+
+-- Alle Taschen-Items, die zusammen mit new beide Hände füllen. slot (16/17) = Hand, in die new soll.
+local function Partners(new, equipLoc, slot)
+    local dual = CanDualWield()
+    local asMain = (MH_LOC[equipLoc] or IsWand(new.link)) and slot ~= 17
+    local asOff = OH_LOC[equipLoc] and slot ~= 16 and (dual or not DUAL_ONLY[equipLoc])
+    local id, level = GetItemInfoInstant(new.link), GetLevel(new.link)
+    local skipped, list = false, {}
+    for _, b in ipairs(BagWeapons()) do
+        -- das bewertete Item liegt meist selbst in der Tasche: einmal überspringen
+        if not skipped and GetItemInfoInstant(b.link) == id and GetLevel(b.link) == level then
+            skipped = true
+        else
+            local fits = (asMain and OH_LOC[b.equipLoc] and (dual or not DUAL_ONLY[b.equipLoc]))
+                or (asOff and (MH_LOC[b.equipLoc] or IsWand(b.link)))
+            if fits then
+                local v = ItemValue(b.link)
+                if v and not (v.stats.offPrimary and v.stats.primary == 0)
+                    and not Unusable(b.link, b.equipLoc, b.classID, b.subclassID) then
+                    list[#list + 1] = v
+                end
+            end
+        end
+    end
+    return list
+end
+
+-- Taschen geändert: nur neu bewerten, wenn sich bei den Waffen etwas getan hat und es eine Rolle spielt
+local bagSignature = ""
+local bags = CreateFrame("Frame")
+bags:RegisterEvent("BAG_UPDATE_DELAYED")
+bags:SetScript("OnEvent", function()
+    bagWeapons = nil
+    local links = {}
+    for i, b in ipairs(BagWeapons()) do links[i] = b.link end
+    table.sort(links)
+    local signature = table.concat(links)
+    if signature == bagSignature then return end
+    bagSignature = signature
+    if not IsTwoHand(GetInventoryItemLink("player", 16)) then return end
+    for _, c in pairs(cache) do wipe(c.results) end
+    ns:Fire("SCORES_CHANGED")
+end)
 
 -- Hat das Item einen Anlegen- oder Benutzen-Effekt? (Tooltip-Zeilen, sprachunabhängig über Blizzard-Texte)
 local function HasEffect(link)
@@ -412,7 +485,6 @@ local function HasEffect(link)
 end
 
 -- Niedrigere Itemstufe als das ersetzte Item? Dann zählt der Effekt nicht.
-local GetLevel = (C_Item and C_Item.GetDetailedItemLevelInfo) or GetDetailedItemLevelInfo
 local function LowerLevel(link, old)
     if not old or old.empty or not old.link then return false end
     local new, cur = GetLevel(link), GetLevel(old.link)
@@ -425,7 +497,7 @@ local function WeaponGain(new, old, offhand)
     if not WEAPON_SPECS[curSpec] or not new.stats.dps then return nil end
     local newLoc = select(4, GetItemInfoInstant(new.link))
     if not old.empty then
-        if not old.stats.dps or old.link2 or old.scaled then return nil end
+        if not old.stats.dps or old.link2 then return nil end
         local oldLoc = select(4, GetItemInfoInstant(old.link))
         if (TWO_HANDED[newLoc] or false) ~= (TWO_HANDED[oldLoc] or false) then return nil end
     end
@@ -448,22 +520,36 @@ end
 
 -- bester möglicher Tausch für new = { stats, link }: Gewinn, ersetztes Item, DPS-Änderung, bei Ringen beide Plätze.
 -- slot (16/17) = bei zwei Waffen nur mit dieser Hand vergleichen, sonst zählt die bessere Möglichkeit.
+-- Bei angelegtem Zweihänder wird ein Einzelteil zusammen mit dem besten Partner aus den Taschen gegen den
+-- ganzen Zweihänder gerechnet (partner). Ohne Partner: das Einzelteil allein gegen den ganzen Zweihänder.
 -- nil = Vergleichsitem noch nicht geladen
 local EITHER_HAND = { INVTYPE_WEAPON = true, INVTYPE_2HWEAPON = true }
 local function BestSwap(new, equipLoc, classID, slot)
     local link = new.link
     local before = Value(current, C.T)
-    local best, bestOld, bestDps, alts
+    local best, bestOld, bestDps, alts, bestPartner
     local cands = Candidates(equipLoc, link)
-    local hand = slot and EITHER_HAND[equipLoc] and #cands == 2 and slot - 15 or nil -- 1 = Haupthand, 2 = Nebenhand
+    local partners
+    if cands[1] and cands[1].needsPartner then
+        local list = Partners(new, equipLoc, slot)
+        if #list > 0 then
+            local twoHand = Equipped(16)
+            cands, partners = {}, list
+            for i = 1, #list do cands[i] = twoHand end
+        end
+    end
+    local hand = not partners and slot and EITHER_HAND[equipLoc] and #cands == 2 and slot - 15 or nil -- 1 = Haupthand, 2 = Nebenhand
     for i, old in ipairs(cands) do
         if not hand or i == hand then
             if old == false then return nil end
             local after = {}
-            for _, k in ipairs(KEYS) do after[k] = (current[k] or 0) - old.stats[k] + new.stats[k] end
+            local partner = partners and partners[i]
+            for _, k in ipairs(KEYS) do
+                after[k] = (current[k] or 0) - old.stats[k] + new.stats[k] + (partner and partner.stats[k] or 0)
+            end
             local gain = Value(after, C.T) - before
             local dps
-            if classID == 2 then
+            if classID == 2 and not partner then
                 local offhand = equipLoc == "INVTYPE_WEAPONOFFHAND" or (EITHER_HAND[equipLoc] and i == 2)
                 local bonus, diff = WeaponGain(new, old, offhand)
                 if bonus then gain, dps = gain + bonus, diff end
@@ -474,10 +560,10 @@ local function BestSwap(new, equipLoc, classID, slot)
                 alts = alts or {}
                 alts[old.link] = { pct = gain * 100, state = state, effect = effect }
             end
-            if not best or gain > best then best, bestOld, bestDps = gain, old, dps end
+            if not best or gain > best then best, bestOld, bestDps, bestPartner = gain, old, dps, partner end
         end
     end
-    return best, bestOld, bestDps, alts
+    return best, bestOld, bestDps, alts, bestPartner
 end
 
 -- Hergestelltes Item mit frei gewählten Sekundärwerten (stats) statt der Werte aus dem Link bewerten
@@ -485,9 +571,9 @@ function ns.RateCrafted(link, stats, mode, slot)
     if not link or not stats or not Ensure(mode or ns:GetMode()) then return nil end
     local _, _, _, equipLoc, _, classID, subclassID = GetItemInfoInstant(link)
     if not SLOTS[equipLoc] or Unusable(link, equipLoc, classID, subclassID) then return nil end
-    local best, old = BestSwap({ stats = stats, link = link }, equipLoc, classID, slot)
+    local best, old, _, _, partner = BestSwap({ stats = stats, link = link }, equipLoc, classID, slot)
     if not best then return nil end
-    local res = { pct = best * 100, vs = not old.empty and old.link or nil }
+    local res = { pct = best * 100, vs = not old.empty and old.link or nil, partner = partner and partner.link }
     res.state, res.effect = Rate(res.pct, link, old)
     if not old.empty and BreaksSet(old.link, link) then res.setBreak, res.state = true, "down" end
     return res
@@ -498,6 +584,7 @@ end
   effect = Werte etwa gleich (bis -EFFECT_MARGIN), aber das Item hat einen Effekt -> zählt als Upgrade
   pct    = Änderung des Werts in Prozentpunkten (bis zum Ziel voll, Überschuss halb)
   setBreak = true, wenn ein 2er-/4er-Set-Bonus verloren ginge
+  partner = Taschen-Item, das zusammen mit diesem gegen den angelegten Zweihänder gerechnet wurde
   vs/vs2 = verglichenes Item, delta = Werteänderung, trinket = Schmuck (Effekt nicht bewertet) ]]
 -- slot (optional) = nur mit der Waffe in diesem Platz (16/17) vergleichen, für die Zeilen der Ausrüstungsliste
 function ns.GetUpgrade(link, mode, specID, slot)
@@ -546,12 +633,13 @@ function ns.GetUpgrade(link, mode, specID, slot)
         return res
     end
 
-    local best, bestOld, bestDps, alts = BestSwap(new, equipLoc, classID, slot)
+    local best, bestOld, bestDps, alts, partner = BestSwap(new, equipLoc, classID, slot)
     if not best then return nil end
 
     res.pct = best * 100
     res.dps = bestDps
     res.alts = alts
+    res.partner = partner and partner.link
     res.state, res.effect = Rate(res.pct, link, bestOld)
     -- Set-Bonus ginge verloren: kein Upgrade, egal was die Werte sagen
     if not bestOld.empty and BreaksSet(bestOld.link, link) then
@@ -559,9 +647,11 @@ function ns.GetUpgrade(link, mode, specID, slot)
         if res.state ~= "down" then res.state = "down" end
     end
     if not bestOld.empty then
-        res.vs, res.vs2, res.vsScaled = bestOld.link, bestOld.link2, bestOld.scaled
+        res.vs, res.vs2 = bestOld.link, bestOld.link2
         res.delta = {}
-        for _, k in ipairs(KEYS) do res.delta[k] = new.stats[k] - bestOld.stats[k] end
+        for _, k in ipairs(KEYS) do
+            res.delta[k] = new.stats[k] + (partner and partner.stats[k] or 0) - bestOld.stats[k]
+        end
     end
     C.results[key] = res
     return res

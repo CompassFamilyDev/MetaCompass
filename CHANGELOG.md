@@ -6,6 +6,12 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+### English
+- With a two-hander equipped, one-handers and off-hands are now rated together with the best matching partner from your bags against the whole two-hander; the tooltip names the partner. Without a partner the single item is compared against the whole two-hander (no longer against half of it)
+
+### Deutsch
+- Bei angelegtem Zweihänder werden Einhand- und Nebenhand-Items jetzt zusammen mit dem besten passenden Partner aus den Taschen gegen den ganzen Zweihänder gerechnet; der Tooltip nennt den Partner. Ohne Partner wird das Einzelteil allein gegen den ganzen Zweihänder gerechnet (nicht mehr gegen den halben)
+
 ## v1.41 (2026-12-29)
 
 ### English

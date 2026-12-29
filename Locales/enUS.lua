@@ -28,6 +28,7 @@ local L = {
     META_ITEM = "Worn by top %d:",
     FEW_PLAYERS = "Only %d players - little data",
     VERSUS = "vs.",
+    PAIRED_WITH = "together with %s",
     PRIMARY = "Primary",
     NO_DATA = "No data for this spec - run tools/build_data.py",
     NO_SPEC_DATA = "no data (build_data.py --only ...)",

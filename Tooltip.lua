@@ -68,13 +68,30 @@ local function DeltaText(delta)
     return #parts > 0 and table.concat(parts, "  ") or nil
 end
 
+-- Mit welchem Taschen-Item zusammen wurde gerechnet? M+ und Raid können verschiedene Partner haben.
+local function PartnerLines(tooltip, link, slot)
+    local mplus = ns.GetUpgrade(link, "mplus", ns.specID, slot)
+    local raid = ns.GetUpgrade(link, "raid", ns.specID, slot)
+    local m, r = mplus and mplus.partner, raid and raid.partner
+    local function add(partner, label)
+        local text = L.PAIRED_WITH:format(partner)
+        tooltip:AddLine("  " .. GREY .. (label and (label .. ": ") or "") .. text .. "|r", 1, 1, 1, true)
+    end
+    if m and r and m ~= r then
+        add(m, L.MPLUS)
+        add(r, L.RAID)
+    elseif m or r then
+        add(m or r)
+    end
+end
+
 local function Details(tooltip, res)
     if not res.vs then return end
     if not IsShiftKeyDown() then
         tooltip:AddLine("  " .. GREY .. L.SHIFT_HINT .. "|r")
         return
     end
-    local vs = res.vs .. (res.vs2 and (" + " .. res.vs2) or "") .. (res.vsScaled and " (½)" or "")
+    local vs = res.vs .. (res.vs2 and (" + " .. res.vs2) or "")
     tooltip:AddLine("  " .. GREY .. L.VERSUS .. "|r " .. vs, 1, 1, 1, true)
     local text = DeltaText(res.delta)
     if text then tooltip:AddLine("  " .. text, 1, 1, 1, true) end
@@ -206,6 +223,7 @@ local function OnItemTooltip(tooltip)
     if first and first.dps and math.abs(first.dps) >= 0.05 then
         tooltip:AddLine("  " .. (first.dps > 0 and GREEN or RED) .. L.WEAPON_DPS:format(first.dps) .. "|r")
     end
+    PartnerLines(tooltip, link, tooltip == ns.tip and ns.tipSlot or nil)
     MetaLine(tooltip, link)
     PriorityLines(tooltip)
     if first and first.state ~= "equipped" and first.state ~= "unusable" then Details(tooltip, first) end
