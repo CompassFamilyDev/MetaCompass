@@ -391,9 +391,9 @@ S[256] = {
   raid = {
     mythic = {
       all = {
-        n = 61,
-        stats = { crit = 493, haste = 1633, mastery = 900, vers = 252, primary = 3426 },
-        ratio = { crit = 0.1504, haste = 0.4982, mastery = 0.2746, vers = 0.0769 },
+        n = 63,
+        stats = { crit = 494, haste = 1633, mastery = 909, vers = 252, primary = 3426 },
+        ratio = { crit = 0.1502, haste = 0.4967, mastery = 0.2765, vers = 0.0766 },
         items = {
           [239648] = 0.81,
           [271554] = 0.87,
