@@ -6,6 +6,14 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.46 (2027-01-02)
+
+### English
+- Data update (2027-01-02): new stat targets, builds and gear for Raid – Death Knight, Demon Hunter, Druid, Rogue, Shaman, Warlock, Warrior
+
+### Deutsch
+- Datenupdate (2027-01-02): neue Zielwerte, Builds und Ausrüstung für Schlachtzug – Druide, Dämonenjäger, Hexenmeister, Krieger, Schamane, Schurke, Todesritter
+
 ## v1.45 (2027-01-01)
 
 ### English
